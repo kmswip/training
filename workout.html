@@ -460,8 +460,8 @@ let skipTarget = null;
 async function init() {
   setStatus('Loading your program…', '');
   try {
-    // 1) Find active block
-    const blocks = await sb('program_blocks?is_active=eq.true&select=id,name,start_date&limit=1');
+    // 1) Find active block — order by start_date desc, take the most recent
+    const blocks = await sb('program_blocks?select=id,name,start_date&order=start_date.desc&limit=1');
     if (!blocks || blocks.length === 0) {
       setStatus('No active program block found.', 'warn');
       showEmpty('No active training block', 'Set up a program block in your Supabase database.');
