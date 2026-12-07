@@ -515,7 +515,7 @@ async function init() {
 
     // 4) Load exercises for this day
     // seed uses: day_id, name, sets, reps, order_index
-    const progExes = await sb(`program_exercises?day_id=eq.${programDay.id}&select=id,name,sets,reps,notes,cue,order_index&order=order_index.asc`);
+    const progExes = await sb(`program_exercises?day_id=eq.${programDay.id}&select=id,name,sets,reps,note,cue,order_index&order=order_index.asc`);
 
     if (!progExes || progExes.length === 0) {
       setStatus('No exercises found for this day.', 'warn');
@@ -530,7 +530,7 @@ async function init() {
       name: pe.name || `Exercise ${pe.id.slice(0,6)}`,
       targetSets: pe.sets,
       targetReps: pe.reps,
-      notes: pe.notes || pe.cue || '',
+      notes: pe.note || pe.cue || '',
       lastWeight: null,
       sets: []
     }));
