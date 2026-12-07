@@ -571,33 +571,21 @@ async function init() {
 const DAYS = ['A','B','C'];
 const TOTAL_WEEKS = 5;
 
-function parseWorkoutSession(name) {
+function parseWorkoutKey(name) {
+  // Matches "Power Block W3B" or "W3B" or "Week 3 Day B" patterns
   if (!name) return null;
-  const m = name.match(/Day\s+([ABC])/i) || name.match(/\b([ABC])\b/i);
-  return m ? m[1].toUpperCase() : null;
-}
-
-function inferWeekFromDate(dateStr, blockStartStr) {
-  if (!dateStr || !blockStartStr) return 1;
-  const d = new Date(dateStr);
-  const s = new Date(blockStartStr);
-  const diffDays = Math.floor((d - s) / 86400000);
-  return Math.max(1, Math.min(TOTAL_WEEKS, Math.floor(diffDays / 7) + 1));
+  const direct = name.match(/W(\d)([ABC])/i);
+  if (direct) return `W${direct[1]}${direct[2].toUpperCase()}`;
+  const verbose = name.match(/Week\s*(\d).*Day\s*([ABC])/i);
+  if (verbose) return `W${verbose[1]}${verbose[2].toUpperCase()}`;
+  return null;
 }
 
 function getNextSession(workouts, block) {
   const logged = new Set();
   workouts.forEach(w => {
-    if (w.name && w.name.includes('skipped')) {
-      const m = w.name.match(/Week\s+(\d)/i);
-      const d = parseWorkoutSession(w.name);
-      if (m && d) logged.add(`W${m[1]}${d}`);
-      return;
-    }
-    const day = parseWorkoutSession(w.name);
-    if (!day) return;
-    const week = inferWeekFromDate(w.date, block.start_date);
-    logged.add(`W${week}${day}`);
+    const key = parseWorkoutKey(w.name);
+    if (key) logged.add(key);
   });
 
   for (let w = 1; w <= TOTAL_WEEKS; w++) {
