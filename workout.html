@@ -471,7 +471,7 @@ async function init() {
     const block = blocks[0];
 
     // 2) Find logged workouts to determine next session
-    const workouts = await sb(`workouts?select=id,name,logged_at&order=logged_at.desc`);
+    const workouts = await sb(`workouts?select=id,name,date&order=date.desc`);
     const nextSesh = getNextSession(workouts || [], block);
 
     currentSession = nextSesh;
@@ -574,7 +574,7 @@ function getNextSession(workouts, block) {
     }
     const day = parseWorkoutSession(w.name);
     if (!day) return;
-    const week = inferWeekFromDate(w.logged_at, block.start_date);
+    const week = inferWeekFromDate(w.date, block.start_date);
     logged.add(`W${week}${day}`);
   });
 
@@ -748,7 +748,7 @@ async function confirmSkip() {
       headers: { ...headers, 'Prefer': 'return=representation' },
       body: JSON.stringify({
         name: skipName,
-        logged_at: today,
+        date: today,
         notes: 'Skipped'
       })
     });
