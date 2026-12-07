@@ -492,48 +492,43 @@ async function init() {
     }
     const block = blocks[0];
 
-    // 2) Find logged workouts to determine next session
-    const workouts = await sb(`workouts?select=id,name,date&order=date.desc`);
-    const nextSesh = getNextSession(workouts || [], block);
-
-    currentSession = nextSesh;
-    document.getElementById('session-label').textContent = `Power Phase · Week ${nextSesh.week}`;
-    document.getElementById('session-name').textContent = `Day ${nextSesh.day}`;
-
-    // 3) Find the program_day for this session
-    // seed uses: block_id, day_name, session_name, order_index
+    // 2) Load all program days for this block (ordered)
     const days = await sb(`program_days?block_id=eq.${block.id}&select=id,day_name,session_name,order_index&order=order_index.asc`);
-
-    // Find day matching A/B/C via session_name (W1A, W1B…) or day_name
-    const dayLetter = nextSesh.day;
-    const weekNum = nextSesh.week;
-    programDay = null;
-    if (days && days.length > 0) {
-      // Try exact session_name match first (e.g. "W1A")
-      programDay = days.find(d => d.session_name === `W${weekNum}${dayLetter}`);
-      // Fallback: match day_name containing the letter
-      if (!programDay) {
-        programDay = days.find(d => {
-          const name = d.day_name || d.session_name || '';
-          const m = name.match(/Day\s*([ABC])/i) || name.match(/([ABC])$/i);
-          return m && m[1].toUpperCase() === dayLetter;
-        });
-      }
-      // Fallback: use index (A=0, B=1, C=2) within the week's days
-      if (!programDay) {
-        const weekDays = days.filter(d => (d.session_name || '').startsWith(`W${weekNum}`));
-        const idx = { A: 0, B: 1, C: 2 }[dayLetter] || 0;
-        programDay = weekDays[idx] || days[idx % days.length];
-      }
-    }
-
-    if (!programDay) {
-      setStatus('Could not find program day — logging without exercise list.', 'warn');
-      showFreeform();
+    if (!days || days.length === 0) {
+      setStatus('No program days found.', 'warn');
+      showEmpty('No program days', 'Add program days to your block.');
       return;
     }
 
-    currentSession.dayId = programDay.id;
+    // 3) Find which days have been logged — match by workout_day_id (reliable)
+    //    Fall back to name-matching for rows created before workout_day_id was set
+    const workouts = await sb(`workouts?select=id,name,workout_day_id&order=id.asc`);
+    const loggedDayIds = new Set();
+    (workouts || []).forEach(w => {
+      if (w.workout_day_id) {
+        loggedDayIds.add(w.workout_day_id);
+      } else {
+        // fallback: match name like "Power Block W3B" to a day's session_name
+        const key = parseWorkoutKey(w.name);
+        if (key) {
+          const matched = days.find(d => d.session_name === key);
+          if (matched) loggedDayIds.add(matched.id);
+        }
+      }
+    });
+
+    // 4) First day in order that hasn't been logged
+    programDay = days.find(d => !loggedDayIds.has(d.id)) || days[0];
+
+    // Parse week/day from session_name (e.g. "W3B")
+    const sn = programDay.session_name || '';
+    const snMatch = sn.match(/W(\d)([ABC])/i);
+    const weekNum = snMatch ? parseInt(snMatch[1]) : 1;
+    const dayLetter = snMatch ? snMatch[2].toUpperCase() : 'A';
+
+    currentSession = { week: weekNum, day: dayLetter, label: sn, dayId: programDay.id };
+    document.getElementById('session-label').textContent = `Power Phase · Week ${weekNum}`;
+    document.getElementById('session-name').textContent = `Day ${dayLetter}`;
 
     // 4) Load exercises for this day
     // seed uses: day_id, name, sets, reps, order_index
