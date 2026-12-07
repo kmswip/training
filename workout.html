@@ -479,23 +479,29 @@ async function init() {
     document.getElementById('session-name').textContent = `Day ${nextSesh.day}`;
 
     // 3) Find the program_day for this session
-    const days = await sb(`program_days?program_block_id=eq.${block.id}&select=id,name,day_of_week&order=day_of_week.asc`);
+    // seed uses: block_id, day_name, session_name, order_index
+    const days = await sb(`program_days?block_id=eq.${block.id}&select=id,day_name,session_name,order_index&order=order_index.asc`);
 
-    // Find day matching A/B/C
+    // Find day matching A/B/C via session_name (W1A, W1B…) or day_name
     const dayLetter = nextSesh.day;
+    const weekNum = nextSesh.week;
     let programDay = null;
     if (days && days.length > 0) {
-      programDay = days.find(d => {
-        if (d.name) {
-          const m = d.name.match(/Day\s*([ABC])/i) || d.name.match(/([ABC])$/i);
-          return m && m[1].toUpperCase() === dayLetter;
-        }
-        return false;
-      });
-      // Fallback: use index (A=0, B=1, C=2)
+      // Try exact session_name match first (e.g. "W1A")
+      programDay = days.find(d => d.session_name === `W${weekNum}${dayLetter}`);
+      // Fallback: match day_name containing the letter
       if (!programDay) {
+        programDay = days.find(d => {
+          const name = d.day_name || d.session_name || '';
+          const m = name.match(/Day\s*([ABC])/i) || name.match(/([ABC])$/i);
+          return m && m[1].toUpperCase() === dayLetter;
+        });
+      }
+      // Fallback: use index (A=0, B=1, C=2) within the week's days
+      if (!programDay) {
+        const weekDays = days.filter(d => (d.session_name || '').startsWith(`W${weekNum}`));
         const idx = { A: 0, B: 1, C: 2 }[dayLetter] || 0;
-        programDay = days[idx % days.length];
+        programDay = weekDays[idx] || days[idx % days.length];
       }
     }
 
@@ -508,7 +514,8 @@ async function init() {
     currentSession.dayId = programDay.id;
 
     // 4) Load exercises for this day
-    const progExes = await sb(`program_exercises?program_day_id=eq.${programDay.id}&select=id,exercise_id,sets,reps,notes&order=id.asc`);
+    // seed uses: day_id, name, sets, reps, order_index
+    const progExes = await sb(`program_exercises?day_id=eq.${programDay.id}&select=id,name,sets,reps,notes,cue,order_index&order=order_index.asc`);
 
     if (!progExes || progExes.length === 0) {
       setStatus('No exercises found for this day.', 'warn');
@@ -516,34 +523,15 @@ async function init() {
       return;
     }
 
-    // 5) Get exercise names
-    const exIds = [...new Set(progExes.map(p => p.exercise_id).filter(Boolean))];
-    let exNames = {};
-    if (exIds.length > 0) {
-      const exRows = await sb(`exercises?id=in.(${exIds.join(',')})&select=id,name`);
-      (exRows || []).forEach(e => { exNames[e.id] = e.name; });
-    }
-
-    // 6) Get last logged weight for each exercise
-    let lastWeights = {};
-    if (exIds.length > 0) {
-      for (const exId of exIds) {
-        try {
-          const rows = await sb(`sets?exercise_id=eq.${exId}&weight_lbs=gt.0&select=weight_lbs&order=id.desc&limit=1`);
-          if (rows && rows.length > 0) lastWeights[exId] = rows[0].weight_lbs;
-        } catch(e) { /* ignore */ }
-      }
-    }
-
-    // 7) Build exercise list
+    // 5) Build exercise list directly from program_exercises.name (no separate exercises table)
     sessionExercises = progExes.map(pe => ({
       programExId: pe.id,
-      exerciseId: pe.exercise_id,
-      name: exNames[pe.exercise_id] || `Exercise ${pe.id.slice(0,6)}`,
+      exerciseId: pe.id,  // use program_exercise id as key
+      name: pe.name || `Exercise ${pe.id.slice(0,6)}`,
       targetSets: pe.sets,
       targetReps: pe.reps,
-      notes: pe.notes,
-      lastWeight: lastWeights[pe.exercise_id] || null,
+      notes: pe.notes || pe.cue || '',
+      lastWeight: null,
       sets: []
     }));
 
