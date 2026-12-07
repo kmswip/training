@@ -485,7 +485,7 @@ async function init() {
     // Find day matching A/B/C via session_name (W1A, W1B…) or day_name
     const dayLetter = nextSesh.day;
     const weekNum = nextSesh.week;
-    let programDay = null;
+    programDay = null;
     if (days && days.length > 0) {
       // Try exact session_name match first (e.g. "W1A")
       programDay = days.find(d => d.session_name === `W${weekNum}${dayLetter}`);
@@ -666,6 +666,41 @@ function reRenderSets(idx) {
 }
 
 // ── Logging ──
+let activeWorkoutId = null; // created lazily on first set
+let programDay = null; // set during init, used by ensureWorkout
+
+async function ensureWorkout() {
+  if (activeWorkoutId) return activeWorkoutId;
+  const { week, day } = currentSession;
+  const today = new Date().toISOString().slice(0, 10);
+  const result = await sb('workouts', {
+    method: 'POST',
+    headers: { ...headers, 'Prefer': 'return=representation' },
+    body: JSON.stringify({
+      name: `Power Block W${week}${day}`,
+      date: today,
+      workout_day_id: programDay ? programDay.id : null
+    })
+  });
+  activeWorkoutId = result[0].id;
+  return activeWorkoutId;
+}
+
+async function ensureExerciseRow(ex) {
+  if (ex.loggedExerciseId) return ex.loggedExerciseId;
+  const workoutId = await ensureWorkout();
+  const result = await sb('exercises', {
+    method: 'POST',
+    headers: { ...headers, 'Prefer': 'return=representation' },
+    body: JSON.stringify({
+      workout_id: workoutId,
+      name: ex.name
+    })
+  });
+  ex.loggedExerciseId = result[0].id;
+  return ex.loggedExerciseId;
+}
+
 async function logSet(idx) {
   const ex = sessionExercises[idx];
   const weightInput = document.getElementById(`weight-${idx}`);
@@ -681,15 +716,8 @@ async function logSet(idx) {
     return;
   }
 
-  const setData = {
-    exercise_id: ex.exerciseId,
-    reps: reps,
-    weight_lbs: weight || 0,
-    notes: null
-  };
-
   // Optimistically add to UI
-  ex.sets.push(setData);
+  ex.sets.push({ reps, weight_lbs: weight || 0 });
   reRenderSets(idx);
 
   // Reset reps, keep weight (common workflow: same weight, next set)
@@ -699,9 +727,15 @@ async function logSet(idx) {
   // Save to Supabase
   try {
     setStatus('Saving…', '');
+    const exerciseId = await ensureExerciseRow(ex);
     await sb('sets', {
       method: 'POST',
-      body: JSON.stringify(setData)
+      body: JSON.stringify({
+        exercise_id: exerciseId,
+        reps: reps,
+        weight_lbs: weight || 0,
+        notes: null
+      })
     });
     setStatus(`Set saved — ${reps} reps @ ${weight || 0} lbs`, 'good');
     setTimeout(() => setStatus(`Week ${currentSession.week}, Day ${currentSession.day}`, 'good'), 2500);
