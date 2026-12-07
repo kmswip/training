@@ -313,11 +313,12 @@ async function init() {
   setStatus('Loading…', '');
 
   try {
-    // 1) Active block
-    const today = new Date().toISOString().slice(0, 10);
-    const blocks = await sb(`program_blocks?select=id,name,start_date&start_date=lte.${today}&order=start_date.desc&limit=1`);
+    // 1) Program block — pinned to the 15-session Power Block (W1A–W5C) so a
+    //    newer block (e.g. Phase 4, starting 12/8) can't take over the app.
+    const POWER_BLOCK_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
+    const blocks = await sb(`program_blocks?select=id,name,start_date&id=eq.${POWER_BLOCK_ID}`);
     if (!blocks || !blocks.length) {
-      return showError('No active program block found.');
+      return showError('Power Block not found.');
     }
     const block = blocks[0];
 
@@ -329,12 +330,11 @@ async function init() {
     const workouts = await sb(`workouts?select=workout_day_id&workout_day_id=not.is.null`);
     const doneIds = new Set((workouts || []).map(w => w.workout_day_id));
 
-    // 4) First day not yet done
-    programDay = days.find(d => !doneIds.has(d.id));
-    if (!programDay) {
-      // All done — start over from day 1
-      programDay = days[0];
-    }
+    // 4) Next day = the one after the furthest session done or skipped
+    //    (earlier sessions logged before this app tracked days don't block it)
+    let lastIdx = -1;
+    days.forEach((d, i) => { if (doneIds.has(d.id)) lastIdx = i; });
+    programDay = days[lastIdx + 1] || days[days.length - 1];
 
     // 5) Parse week + day letter from session_name e.g. "W3B"
     const sn = programDay.session_name || '';
@@ -442,7 +442,7 @@ async function ensureWorkout() {
     headers: { ...BASE_HEADERS, 'Prefer': 'return=representation' },
     body: JSON.stringify({
       name: `Power Block ${currentSession.label}`,
-      date: new Date().toISOString().slice(0, 10),
+      date: localDate(),
       workout_day_id: programDay.id
     })
   });
@@ -537,7 +537,7 @@ async function confirmSkip() {
       headers: { ...BASE_HEADERS, 'Prefer': 'return=representation' },
       body: JSON.stringify({
         name: `Power Block ${currentSession.label} (skipped)`,
-        date: new Date().toISOString().slice(0, 10),
+        date: localDate(),
         workout_day_id: programDay.id,
         notes: 'Skipped'
       })
@@ -550,6 +550,10 @@ async function confirmSkip() {
 }
 
 // ── Helpers ──
+function localDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 function setStatus(msg, type) {
   const el = document.getElementById('status-banner');
   el.textContent = msg;
