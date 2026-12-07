@@ -292,6 +292,26 @@ body::before {
 }
 .btn-log:active { opacity: .85; transform: scale(.97); }
 
+.finish-wrap {
+  padding: 24px 0 40px;
+  display: flex;
+  justify-content: center;
+}
+.btn-finish {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--good);
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px 40px;
+  cursor: pointer;
+  letter-spacing: -.01em;
+  transition: opacity .15s, transform .1s;
+}
+.btn-finish:active { opacity: .85; transform: scale(.97); }
+
 /* ── Skip modal ── */
 .modal-overlay {
   position: fixed;
@@ -599,12 +619,49 @@ function renderExercises() {
     return;
   }
 
-  body.innerHTML = `<div class="exercise-list" id="ex-list"></div>`;
+  body.innerHTML = `<div class="exercise-list" id="ex-list"></div><div class="finish-wrap"><button class="btn-finish" onclick="finishWorkout()">✓ Finish Workout</button></div>`;
   const list = document.getElementById('ex-list');
 
   sessionExercises.forEach((ex, idx) => {
     list.appendChild(buildExCard(ex, idx));
   });
+}
+
+async function finishWorkout() {
+  try {
+    setStatus('Finishing workout…', '');
+    const now = new Date().toISOString();
+    if (activeWorkoutId) {
+      // Workout row already exists (sets were logged) — just mark complete
+      // completed_at PATCH is best-effort; row already has the right name so
+      // getNextSession will advance regardless
+      try {
+        await sb(`workouts?id=eq.${activeWorkoutId}`, {
+          method: 'PATCH',
+          headers: { ...headers, 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ completed_at: now })
+        });
+      } catch(_) { /* column may not exist — that's fine */ }
+    } else {
+      // Nothing was logged — create a row so getNextSession advances
+      const { week, day } = currentSession;
+      const today = now.slice(0, 10);
+      const result = await sb('workouts', {
+        method: 'POST',
+        headers: { ...headers, 'Prefer': 'return=representation' },
+        body: JSON.stringify({
+          name: `Power Block W${week}${day}`,
+          date: today,
+          workout_day_id: programDay ? programDay.id : null
+        })
+      });
+      if (!result || !result[0]) throw new Error('Could not create workout row');
+    }
+    setStatus('Workout complete! 💪', 'good');
+    setTimeout(() => init(), 1200);
+  } catch(err) {
+    setStatus(`Finish failed: ${err.message}`, 'err');
+  }
 }
 
 function buildExCard(ex, idx) {
