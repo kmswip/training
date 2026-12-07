@@ -448,7 +448,9 @@ async function sb(path, opts = {}) {
     throw new Error(`${r.status}: ${txt}`);
   }
   if (r.status === 204) return null;
-  return r.json();
+  const text = await r.text();
+  if (!text) return null;
+  return JSON.parse(text);
 }
 
 // ── Session state ──
@@ -682,6 +684,7 @@ async function ensureWorkout() {
       workout_day_id: programDay ? programDay.id : null
     })
   });
+  if (!result || !result[0]) throw new Error('Workout insert returned no data — check RLS insert policy on workouts');
   activeWorkoutId = result[0].id;
   return activeWorkoutId;
 }
@@ -697,6 +700,7 @@ async function ensureExerciseRow(ex) {
       name: ex.name
     })
   });
+  if (!result || !result[0]) throw new Error('Exercise insert returned no data — check RLS insert policy on exercises');
   ex.loggedExerciseId = result[0].id;
   return ex.loggedExerciseId;
 }
