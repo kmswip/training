@@ -4,7 +4,6 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
-/* ── Layout: full-bleed phone card stack, sticky header ── */
 :root {
   --bg: #f7f6f4;
   --surface: #ffffff;
@@ -15,7 +14,6 @@
   --text-3: #a8a49e;
   --accent: #2d5be3;
   --accent-bg: #eef2fb;
-  --accent-dim: #c5d2f7;
   --good: #1a7a4a;
   --good-bg: #e8f5ee;
   --warn: #9a5000;
@@ -29,22 +27,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #171614;
-    --surface: #1f1e1b;
-    --surface-2: #272520;
-    --border: #2e2c27;
-    --text: #f0ede8;
-    --text-2: #9b9790;
-    --text-3: #5c5952;
-    --accent: #5a82f5;
-    --accent-bg: #1a2240;
-    --accent-dim: #2a3a6a;
-    --good: #34c77a;
-    --good-bg: #0d2d1c;
-    --warn: #f0a030;
-    --warn-bg: #2a1f08;
-    --danger: #e55a4a;
-    --danger-bg: #2d100e;
+    --bg: #171614; --surface: #1f1e1b; --surface-2: #272520;
+    --border: #2e2c27; --text: #f0ede8; --text-2: #9b9790;
+    --text-3: #5c5952; --accent: #5a82f5; --accent-bg: #1a2240;
+    --good: #34c77a; --good-bg: #0d2d1c;
+    --warn: #f0a030; --warn-bg: #2a1f08;
+    --danger: #e55a4a; --danger-bg: #2d100e;
     color-scheme: dark;
   }
 }
@@ -52,13 +40,13 @@
   --bg: #171614; --surface: #1f1e1b; --surface-2: #272520;
   --border: #2e2c27; --text: #f0ede8; --text-2: #9b9790;
   --text-3: #5c5952; --accent: #5a82f5; --accent-bg: #1a2240;
-  --accent-dim: #2a3a6a; --good: #34c77a; --good-bg: #0d2d1c;
-  --warn: #f0a030; --warn-bg: #2a1f08; --danger: #e55a4a;
-  --danger-bg: #2d100e; color-scheme: dark;
+  --good: #34c77a; --good-bg: #0d2d1c;
+  --warn: #f0a030; --warn-bg: #2a1f08;
+  --danger: #e55a4a; --danger-bg: #2d100e;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 body {
   font-family: var(--sans);
   background: var(--bg);
@@ -69,7 +57,6 @@ body {
   line-height: 1.5;
 }
 
-/* ── Header ── */
 .app-header {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
@@ -90,7 +77,6 @@ body::before {
   z-index: 101;
   background: var(--bg);
 }
-
 .header-left { display: flex; flex-direction: column; gap: 2px; }
 .session-label {
   font-family: var(--mono);
@@ -105,7 +91,6 @@ body::before {
   letter-spacing: -.025em;
   color: var(--text);
 }
-
 .btn-skip {
   font-family: var(--mono);
   font-size: 11px;
@@ -122,7 +107,6 @@ body::before {
 }
 .btn-skip:hover { color: var(--danger); border-color: var(--danger); }
 
-/* ── Status banner ── */
 .status-banner {
   margin: 12px max(16px, env(safe-area-inset-left, 0px));
   padding: 10px 14px;
@@ -135,27 +119,23 @@ body::before {
   min-height: 38px;
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 .status-banner.good { background: var(--good-bg); color: var(--good); border-color: transparent; }
 .status-banner.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
-.status-banner.err { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+.status-banner.err  { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
 
-/* ── Exercise cards ── */
 .exercise-list {
-  padding: 4px max(16px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 100px);
+  padding: 4px max(16px, env(safe-area-inset-left, 0px)) 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .ex-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
 }
-
 .ex-header {
   display: flex;
   align-items: flex-start;
@@ -164,163 +144,73 @@ body::before {
   border-bottom: 1px solid var(--border);
   gap: 12px;
 }
-.ex-name {
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -.01em;
-  flex: 1;
-  min-width: 0;
-}
-.ex-suggestion {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text-3);
-  margin-top: 3px;
-}
-.ex-suggestion span {
-  color: var(--accent);
-  font-weight: 500;
-}
+.ex-name { font-size: 16px; font-weight: 500; letter-spacing: -.01em; flex: 1; min-width: 0; }
+.ex-suggestion { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.ex-suggestion span { color: var(--accent); font-weight: 500; }
 .ex-sets-count {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text-3);
-  background: var(--surface-2);
-  border-radius: 20px;
-  padding: 3px 10px;
-  white-space: nowrap;
-  flex-shrink: 0;
+  font-family: var(--mono); font-size: 11px; color: var(--text-3);
+  background: var(--surface-2); border-radius: 20px; padding: 3px 10px;
+  white-space: nowrap; flex-shrink: 0;
 }
-
-/* ── Log row (logged set) ── */
 .set-row {
-  display: flex;
-  align-items: center;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--border);
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 13px;
+  display: flex; align-items: center;
+  padding: 8px 16px; border-bottom: 1px solid var(--border);
+  gap: 10px; font-family: var(--mono); font-size: 13px;
 }
 .set-row:last-child { border-bottom: none; }
-.set-num {
-  font-size: 11px;
-  color: var(--text-3);
-  width: 20px;
-  flex-shrink: 0;
-}
-.set-data {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-2);
-}
+.set-num { font-size: 11px; color: var(--text-3); width: 20px; flex-shrink: 0; }
+.set-data { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--text-2); }
 .set-weight { color: var(--text); font-weight: 500; }
-.set-reps { color: var(--text-2); }
 .set-delete {
-  background: none;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  font-size: 16px;
-  padding: 0 2px;
-  line-height: 1;
-  opacity: .6;
+  background: none; border: none; color: var(--text-3);
+  cursor: pointer; font-size: 16px; padding: 0 2px; line-height: 1; opacity: .6;
 }
 .set-delete:hover { color: var(--danger); opacity: 1; }
 
-/* ── Log-set input area ── */
 .log-area {
   padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 80px;
-}
+.input-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 80px; }
 .input-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--text-3);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-3);
 }
 .input-num {
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  width: 100%;
-  -moz-appearance: textfield;
-  text-align: center;
-  transition: border-color .15s;
+  font-family: var(--mono); font-size: 22px; font-weight: 500;
+  color: var(--text); background: var(--surface-2);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; width: 100%;
+  -moz-appearance: textfield; text-align: center; transition: border-color .15s;
 }
-.input-num:focus {
-  outline: none;
-  border-color: var(--accent);
-  background: var(--surface);
-}
+.input-num:focus { outline: none; border-color: var(--accent); background: var(--surface); }
 .input-num::-webkit-outer-spin-button,
 .input-num::-webkit-inner-spin-button { -webkit-appearance: none; }
 
 .btn-log {
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--accent);
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 12px 20px;
-  cursor: pointer;
-  flex-shrink: 0;
-  align-self: flex-end;
-  transition: opacity .15s, transform .1s;
-  letter-spacing: -.01em;
+  font-family: var(--sans); font-size: 15px; font-weight: 600;
+  color: #fff; background: var(--accent); border: none;
+  border-radius: var(--radius-sm); padding: 12px 20px;
+  cursor: pointer; flex-shrink: 0; align-self: flex-end;
+  transition: opacity .15s, transform .1s; letter-spacing: -.01em;
 }
 .btn-log:active { opacity: .85; transform: scale(.97); }
 
 .finish-wrap {
-  padding: 24px 0 40px;
-  display: flex;
-  justify-content: center;
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 40px);
 }
 .btn-finish {
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--good);
-  border: none;
-  border-radius: var(--radius);
-  padding: 16px 40px;
-  cursor: pointer;
-  letter-spacing: -.01em;
+  font-family: var(--sans); font-size: 16px; font-weight: 600;
+  color: #fff; background: var(--good); border: none;
+  border-radius: var(--radius); padding: 16px;
+  width: 100%; cursor: pointer; letter-spacing: -.01em;
   transition: opacity .15s, transform .1s;
 }
 .btn-finish:active { opacity: .85; transform: scale(.97); }
 
-/* ── Skip modal ── */
 .modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.45);
-  z-index: 200;
-  display: flex;
-  align-items: flex-end;
-  padding: 0;
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  z-index: 200; display: flex; align-items: flex-end; padding: 0;
 }
 .modal-overlay[hidden] { display: none; }
 .modal-sheet {
@@ -329,117 +219,54 @@ body::before {
   padding: 24px max(16px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px);
   width: 100%;
 }
-.modal-title {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -.02em;
-  margin-bottom: 6px;
-}
-.modal-body {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-bottom: 20px;
-  line-height: 1.6;
-}
+.modal-title { font-size: 18px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 6px; }
+.modal-body { font-size: 14px; color: var(--text-2); margin-bottom: 20px; line-height: 1.6; }
 .modal-actions { display: flex; flex-direction: column; gap: 10px; }
 .btn-danger {
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--danger);
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 14px;
-  cursor: pointer;
-  transition: opacity .15s;
+  font-family: var(--sans); font-size: 15px; font-weight: 600;
+  color: #fff; background: var(--danger); border: none;
+  border-radius: var(--radius-sm); padding: 14px; cursor: pointer;
 }
 .btn-cancel {
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-2);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px;
-  cursor: pointer;
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  color: var(--text-2); background: none; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px; cursor: pointer;
 }
 
-/* ── Loading ── */
 .loading {
-  padding: 3rem 1rem;
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-3);
+  padding: 3rem 1rem; text-align: center;
+  font-family: var(--mono); font-size: 12px; color: var(--text-3);
 }
 .spinner {
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-  margin: 0 auto 12px;
+  width: 24px; height: 24px;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 12px;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Done state ── */
-.done-state {
-  padding: 3rem 1rem;
-  text-align: center;
-}
-.done-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-}
-.done-title {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -.025em;
-  margin-bottom: 8px;
-}
-.done-sub {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-bottom: 24px;
-}
-.btn-outline {
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-2);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 20px;
-  cursor: pointer;
-}
+.done-state { padding: 3rem 1rem; text-align: center; }
+.done-icon { font-size: 48px; margin-bottom: 16px; }
+.done-title { font-size: 22px; font-weight: 600; letter-spacing: -.025em; margin-bottom: 8px; }
+.done-sub { font-size: 14px; color: var(--text-2); margin-bottom: 24px; }
 </style>
 
-<!-- App shell -->
 <div class="app-header">
   <div class="header-left">
     <div class="session-label" id="session-label">Loading…</div>
     <div class="session-name" id="session-name">—</div>
   </div>
-  <button class="btn-skip" id="btn-skip-session" onclick="openSkipModal()">Skip session</button>
+  <button class="btn-skip" onclick="openSkipModal()">Skip session</button>
 </div>
 
 <div class="status-banner" id="status-banner"></div>
-
 <div id="app-body">
   <div class="loading"><div class="spinner"></div>Loading your program…</div>
 </div>
 
-<!-- Skip modal -->
 <div class="modal-overlay" id="skip-modal" hidden>
   <div class="modal-sheet">
     <div class="modal-title">Skip this session?</div>
-    <div class="modal-body" id="skip-modal-body">
-      This marks the session as skipped so your program stays on track.
-    </div>
+    <div class="modal-body" id="skip-modal-body">This marks the session as skipped so your program stays on track.</div>
     <div class="modal-actions">
       <button class="btn-danger" onclick="confirmSkip()">Yes, skip this session</button>
       <button class="btn-cancel" onclick="closeSkipModal()">Cancel</button>
@@ -451,387 +278,271 @@ body::before {
 const SUPABASE_URL = 'https://dfyqysnohetmqjgoiglk.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXF5c25vaGV0bXFqZ29pZ2xrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNzQ2NDQsImV4cCI6MjEwNDc1MDY0NH0.JqD6wXTh50e630qqqekHS4FK-NQcIoWjzOmO9hESUqE';
 
-const headers = {
+const BASE_HEADERS = {
   'apikey': SUPABASE_KEY,
   'Authorization': `Bearer ${SUPABASE_KEY}`,
-  'Content-Type': 'application/json',
-  'Prefer': 'return=minimal'
+  'Content-Type': 'application/json'
 };
 
+// ── Supabase fetch helper ──
 async function sb(path, opts = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { ...headers, ...(opts.headers || {}) },
+    headers: { ...BASE_HEADERS, ...(opts.headers || {}) },
     ...opts
   });
-  if (!r.ok) {
-    const txt = await r.text();
-    throw new Error(`${r.status}: ${txt}`);
-  }
+  if (!r.ok) { const t = await r.text(); throw new Error(`${r.status}: ${t}`); }
   if (r.status === 204) return null;
-  const text = await r.text();
-  if (!text) return null;
-  return JSON.parse(text);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
 }
 
-// ── Session state ──
-let currentSession = null;   // { week, day, label, dayId }
-let sessionExercises = [];   // [{ id, name, programExId, lastWeight, sets: [] }]
-let skipTarget = null;
+// ── App state ──
+let programDay = null;       // current program_days row
+let currentSession = null;   // { week, day, label }
+let sessionExercises = [];   // array of exercise objects
+let activeWorkoutId = null;  // set lazily when first set is logged
 
 // ── Boot ──
 async function init() {
-  setStatus('Loading your program…', '');
+  // Reset state
+  activeWorkoutId = null;
+  sessionExercises = [];
+  currentSession = null;
+  programDay = null;
+
+  setStatus('Loading…', '');
+
   try {
-    // 1) Find active block — most recent block whose start_date is today or earlier
+    // 1) Active block
     const today = new Date().toISOString().slice(0, 10);
     const blocks = await sb(`program_blocks?select=id,name,start_date&start_date=lte.${today}&order=start_date.desc&limit=1`);
-    if (!blocks || blocks.length === 0) {
-      setStatus('No active program block found.', 'warn');
-      showEmpty('No active training block', 'Set up a program block in your Supabase database.');
-      return;
+    if (!blocks || !blocks.length) {
+      return showError('No active program block found.');
     }
     const block = blocks[0];
 
-    // 2) Load all program days for this block (ordered)
-    const days = await sb(`program_days?block_id=eq.${block.id}&select=id,day_name,session_name,order_index&order=order_index.asc`);
-    if (!days || days.length === 0) {
-      setStatus('No program days found.', 'warn');
-      showEmpty('No program days', 'Add program days to your block.');
-      return;
+    // 2) All program days for this block, in order
+    const days = await sb(`program_days?block_id=eq.${block.id}&select=id,session_name,order_index&order=order_index.asc`);
+    if (!days || !days.length) return showError('No program days found.');
+
+    // 3) All logged workout rows — we only need workout_day_id
+    const workouts = await sb(`workouts?select=workout_day_id&workout_day_id=not.is.null`);
+    const doneIds = new Set((workouts || []).map(w => w.workout_day_id));
+
+    // 4) First day not yet done
+    programDay = days.find(d => !doneIds.has(d.id));
+    if (!programDay) {
+      // All done — start over from day 1
+      programDay = days[0];
     }
 
-    // 3) Find which days have been logged — match by workout_day_id (reliable)
-    //    Fall back to name-matching for rows created before workout_day_id was set
-    const workouts = await sb(`workouts?select=id,name,workout_day_id&order=id.asc`);
-    const loggedDayIds = new Set();
-    (workouts || []).forEach(w => {
-      if (w.workout_day_id) {
-        loggedDayIds.add(w.workout_day_id);
-      } else {
-        // fallback: match name like "Power Block W3B" to a day's session_name
-        const key = parseWorkoutKey(w.name);
-        if (key) {
-          const matched = days.find(d => d.session_name === key);
-          if (matched) loggedDayIds.add(matched.id);
-        }
-      }
-    });
-
-    // 4) First day in order that hasn't been logged
-    programDay = days.find(d => !loggedDayIds.has(d.id)) || days[0];
-
-    // Parse week/day from session_name (e.g. "W3B")
+    // 5) Parse week + day letter from session_name e.g. "W3B"
     const sn = programDay.session_name || '';
-    const snMatch = sn.match(/W(\d)([ABC])/i);
-    const weekNum = snMatch ? parseInt(snMatch[1]) : 1;
-    const dayLetter = snMatch ? snMatch[2].toUpperCase() : 'A';
+    const m = sn.match(/W(\d+)([ABC])/i);
+    const week = m ? parseInt(m[1]) : 1;
+    const day  = m ? m[2].toUpperCase() : 'A';
+    currentSession = { week, day, label: sn };
 
-    currentSession = { week: weekNum, day: dayLetter, label: sn, dayId: programDay.id };
-    document.getElementById('session-label').textContent = `Power Phase · Week ${weekNum}`;
-    document.getElementById('session-name').textContent = `Day ${dayLetter}`;
+    document.getElementById('session-label').textContent = `Power Phase · Week ${week}`;
+    document.getElementById('session-name').textContent  = `Day ${day}`;
 
-    // 4) Load exercises for this day
-    // seed uses: day_id, name, sets, reps, order_index
-    const progExes = await sb(`program_exercises?day_id=eq.${programDay.id}&select=id,name,sets,reps,note,cue,order_index&order=order_index.asc`);
+    // 6) Exercises for this day
+    const exes = await sb(`program_exercises?day_id=eq.${programDay.id}&select=id,name,sets,reps,note,cue,order_index&order=order_index.asc`);
+    if (!exes || !exes.length) return showError('No exercises found for this day.');
 
-    if (!progExes || progExes.length === 0) {
-      setStatus('No exercises found for this day.', 'warn');
-      showFreeform();
-      return;
-    }
-
-    // 5) Build exercise list directly from program_exercises.name (no separate exercises table)
-    sessionExercises = progExes.map(pe => ({
+    sessionExercises = exes.map(pe => ({
       programExId: pe.id,
-      exerciseId: pe.id,  // use program_exercise id as key
-      name: pe.name || `Exercise ${pe.id.slice(0,6)}`,
+      name: pe.name || 'Exercise',
       targetSets: pe.sets,
       targetReps: pe.reps,
-      notes: pe.note || pe.cue || '',
+      cue: pe.note || pe.cue || '',
       lastWeight: null,
-      sets: []
+      sets: [],
+      loggedExerciseId: null
     }));
 
-    setStatus(`Week ${nextSesh.week}, Day ${nextSesh.day} — ${sessionExercises.length} exercises`, 'good');
+    setStatus(`Week ${week}, Day ${day} · ${exes.length} exercises`, 'good');
     renderExercises();
 
   } catch(err) {
     console.error(err);
     setStatus(`Error: ${err.message}`, 'err');
-    showEmpty('Could not load program', err.message);
   }
 }
 
-// ── Session logic (W1A → W5C) ──
-const DAYS = ['A','B','C'];
-const TOTAL_WEEKS = 5;
-
-function parseWorkoutKey(name) {
-  // Matches "Power Block W3B" or "W3B" or "Week 3 Day B" patterns
-  if (!name) return null;
-  const direct = name.match(/W(\d)([ABC])/i);
-  if (direct) return `W${direct[1]}${direct[2].toUpperCase()}`;
-  const verbose = name.match(/Week\s*(\d).*Day\s*([ABC])/i);
-  if (verbose) return `W${verbose[1]}${verbose[2].toUpperCase()}`;
-  return null;
-}
-
-function getNextSession(workouts, block) {
-  const logged = new Set();
-  workouts.forEach(w => {
-    const key = parseWorkoutKey(w.name);
-    if (key) logged.add(key);
-  });
-
-  for (let w = 1; w <= TOTAL_WEEKS; w++) {
-    for (const d of DAYS) {
-      if (!logged.has(`W${w}${d}`)) {
-        return { week: w, day: d, label: `W${w}${d}` };
-      }
-    }
-  }
-  // All done — restart
-  return { week: 1, day: 'A', label: 'W1A' };
-}
-
-// ── Render ──
+// ── Render exercise cards ──
 function renderExercises() {
   const body = document.getElementById('app-body');
-  if (sessionExercises.length === 0) {
-    body.innerHTML = '<div class="loading">No exercises for this session.</div>';
-    return;
-  }
+  body.innerHTML = '';
 
-  body.innerHTML = `<div class="exercise-list" id="ex-list"></div><div class="finish-wrap"><button class="btn-finish" onclick="finishWorkout()">✓ Finish Workout</button></div>`;
-  const list = document.getElementById('ex-list');
+  const list = document.createElement('div');
+  list.className = 'exercise-list';
+  sessionExercises.forEach((ex, idx) => list.appendChild(buildCard(ex, idx)));
+  body.appendChild(list);
 
-  sessionExercises.forEach((ex, idx) => {
-    list.appendChild(buildExCard(ex, idx));
-  });
+  const wrap = document.createElement('div');
+  wrap.className = 'finish-wrap';
+  wrap.innerHTML = `<button class="btn-finish" onclick="finishWorkout()">✓ Finish Workout</button>`;
+  body.appendChild(wrap);
 }
 
-async function finishWorkout() {
-  try {
-    setStatus('Finishing workout…', '');
-    const now = new Date().toISOString();
-    if (activeWorkoutId) {
-      // Workout row already exists (sets were logged) — just mark complete
-      // completed_at PATCH is best-effort; row already has the right name so
-      // getNextSession will advance regardless
-      try {
-        await sb(`workouts?id=eq.${activeWorkoutId}`, {
-          method: 'PATCH',
-          headers: { ...headers, 'Prefer': 'return=minimal' },
-          body: JSON.stringify({ completed_at: now })
-        });
-      } catch(_) { /* column may not exist — that's fine */ }
-    } else {
-      // Nothing was logged — create a row so getNextSession advances
-      const { week, day } = currentSession;
-      const today = now.slice(0, 10);
-      const result = await sb('workouts', {
-        method: 'POST',
-        headers: { ...headers, 'Prefer': 'return=representation' },
-        body: JSON.stringify({
-          name: `Power Block W${week}${day}`,
-          date: today,
-          workout_day_id: programDay ? programDay.id : null
-        })
-      });
-      if (!result || !result[0]) throw new Error('Could not create workout row');
-    }
-    setStatus('Workout complete! 💪', 'good');
-    setTimeout(() => init(), 1200);
-  } catch(err) {
-    setStatus(`Finish failed: ${err.message}`, 'err');
-  }
-}
-
-function buildExCard(ex, idx) {
+function buildCard(ex, idx) {
   const card = document.createElement('div');
   card.className = 'ex-card';
   card.id = `ex-${idx}`;
-
-  const suggestion = ex.lastWeight
-    ? `<span>${ex.lastWeight} lbs</span> last time`
-    : 'No history yet';
-
-  const targetInfo = (ex.targetSets && ex.targetReps)
-    ? `${ex.targetSets}×${ex.targetReps}`
-    : '';
-
+  const suggestion = ex.lastWeight ? `<span>${ex.lastWeight} lbs</span> last time` : 'No history yet';
+  const target = (ex.targetSets && ex.targetReps) ? ` · ${ex.targetSets}×${ex.targetReps}` : '';
   card.innerHTML = `
     <div class="ex-header">
       <div>
-        <div class="ex-name">${escHtml(ex.name)}</div>
-        <div class="ex-suggestion">Suggested: ${suggestion}${targetInfo ? ` · Target: ${targetInfo}` : ''}</div>
+        <div class="ex-name">${esc(ex.name)}</div>
+        <div class="ex-suggestion">${suggestion}${target}</div>
       </div>
-      <div class="ex-sets-count" id="sets-count-${idx}">0 sets</div>
+      <div class="ex-sets-count" id="count-${idx}">0 sets</div>
     </div>
-    <div id="sets-list-${idx}"></div>
+    <div id="sets-${idx}"></div>
     <div class="log-area">
       <div class="input-group">
-        <label class="input-label" for="weight-${idx}">lbs</label>
-        <input class="input-num" type="number" id="weight-${idx}"
+        <label class="input-label" for="w-${idx}">lbs</label>
+        <input class="input-num" type="number" id="w-${idx}"
           inputmode="decimal" placeholder="${ex.lastWeight || '0'}"
           value="${ex.lastWeight || ''}" step="2.5" min="0">
       </div>
       <div class="input-group">
-        <label class="input-label" for="reps-${idx}">reps</label>
-        <input class="input-num" type="number" id="reps-${idx}"
+        <label class="input-label" for="r-${idx}">reps</label>
+        <input class="input-num" type="number" id="r-${idx}"
           inputmode="numeric" placeholder="${ex.targetReps || '8'}"
           value="${ex.targetReps || ''}" min="1" max="99">
       </div>
       <button class="btn-log" onclick="logSet(${idx})">Log</button>
-    </div>
-  `;
+    </div>`;
   return card;
 }
 
 function reRenderSets(idx) {
   const ex = sessionExercises[idx];
-  const list = document.getElementById(`sets-list-${idx}`);
-  const countEl = document.getElementById(`sets-count-${idx}`);
-
-  list.innerHTML = ex.sets.map((s, si) => `
+  document.getElementById(`sets-${idx}`).innerHTML = ex.sets.map((s, si) => `
     <div class="set-row">
-      <span class="set-num">${si + 1}</span>
+      <span class="set-num">${si+1}</span>
       <span class="set-data">
         <span class="set-weight">${s.weight_lbs} lbs</span>
         <span class="set-reps">× ${s.reps}</span>
       </span>
-      <button class="set-delete" onclick="deleteSet(${idx},${si})" title="Remove">×</button>
-    </div>
-  `).join('');
-
-  countEl.textContent = ex.sets.length === 1 ? '1 set' : `${ex.sets.length} sets`;
+      <button class="set-delete" onclick="deleteSet(${idx},${si})">×</button>
+    </div>`).join('');
+  const n = ex.sets.length;
+  document.getElementById(`count-${idx}`).textContent = n === 1 ? '1 set' : `${n} sets`;
 }
 
-// ── Logging ──
-let activeWorkoutId = null; // created lazily on first set
-let programDay = null; // set during init, used by ensureWorkout
-
+// ── Lazy workout/exercise creation ──
 async function ensureWorkout() {
   if (activeWorkoutId) return activeWorkoutId;
-  const { week, day } = currentSession;
-  const today = new Date().toISOString().slice(0, 10);
   const result = await sb('workouts', {
     method: 'POST',
-    headers: { ...headers, 'Prefer': 'return=representation' },
+    headers: { ...BASE_HEADERS, 'Prefer': 'return=representation' },
     body: JSON.stringify({
-      name: `Power Block W${week}${day}`,
-      date: today,
-      workout_day_id: programDay ? programDay.id : null
+      name: `Power Block ${currentSession.label}`,
+      date: new Date().toISOString().slice(0, 10),
+      workout_day_id: programDay.id
     })
   });
-  if (!result || !result[0]) throw new Error('Workout insert returned no data — check RLS insert policy on workouts');
+  if (!result || !result[0]) throw new Error('Failed to create workout row');
   activeWorkoutId = result[0].id;
   return activeWorkoutId;
 }
 
-async function ensureExerciseRow(ex) {
+async function ensureExercise(ex) {
   if (ex.loggedExerciseId) return ex.loggedExerciseId;
-  const workoutId = await ensureWorkout();
+  const wid = await ensureWorkout();
   const result = await sb('exercises', {
     method: 'POST',
-    headers: { ...headers, 'Prefer': 'return=representation' },
-    body: JSON.stringify({
-      workout_id: workoutId,
-      name: ex.name
-    })
+    headers: { ...BASE_HEADERS, 'Prefer': 'return=representation' },
+    body: JSON.stringify({ workout_id: wid, name: ex.name })
   });
-  if (!result || !result[0]) throw new Error('Exercise insert returned no data — check RLS insert policy on exercises');
+  if (!result || !result[0]) throw new Error('Failed to create exercise row');
   ex.loggedExerciseId = result[0].id;
   return ex.loggedExerciseId;
 }
 
+// ── Log a set ──
 async function logSet(idx) {
   const ex = sessionExercises[idx];
-  const weightInput = document.getElementById(`weight-${idx}`);
-  const repsInput = document.getElementById(`reps-${idx}`);
-
-  const weight = parseFloat(weightInput.value);
-  const reps = parseInt(repsInput.value);
-
+  const wEl = document.getElementById(`w-${idx}`);
+  const rEl = document.getElementById(`r-${idx}`);
+  const weight = parseFloat(wEl.value) || 0;
+  const reps   = parseInt(rEl.value);
   if (!reps || reps < 1) {
-    repsInput.focus();
-    repsInput.style.borderColor = 'var(--danger)';
-    setTimeout(() => repsInput.style.borderColor = '', 1200);
+    rEl.style.borderColor = 'var(--danger)';
+    setTimeout(() => rEl.style.borderColor = '', 1200);
+    rEl.focus();
     return;
   }
-
-  // Optimistically add to UI
-  ex.sets.push({ reps, weight_lbs: weight || 0 });
+  ex.sets.push({ reps, weight_lbs: weight });
   reRenderSets(idx);
-
-  // Reset reps, keep weight (common workflow: same weight, next set)
-  repsInput.value = ex.targetReps || '';
-  repsInput.focus();
-
-  // Save to Supabase
+  rEl.value = ex.targetReps || '';
+  rEl.focus();
   try {
     setStatus('Saving…', '');
-    const exerciseId = await ensureExerciseRow(ex);
+    const eid = await ensureExercise(ex);
     await sb('sets', {
       method: 'POST',
-      body: JSON.stringify({
-        exercise_id: exerciseId,
-        reps: reps,
-        weight_lbs: weight || 0,
-        notes: null
-      })
+      body: JSON.stringify({ exercise_id: eid, reps, weight_lbs: weight, notes: null })
     });
-    setStatus(`Set saved — ${reps} reps @ ${weight || 0} lbs`, 'good');
+    setStatus(`Saved — ${reps} reps @ ${weight} lbs`, 'good');
     setTimeout(() => setStatus(`Week ${currentSession.week}, Day ${currentSession.day}`, 'good'), 2500);
   } catch(err) {
     setStatus(`Save failed: ${err.message}`, 'err');
-    // Remove optimistic entry
     ex.sets.pop();
     reRenderSets(idx);
   }
 }
 
-async function deleteSet(idx, setIdx) {
-  const ex = sessionExercises[idx];
-  ex.sets.splice(setIdx, 1);
+function deleteSet(idx, si) {
+  sessionExercises[idx].sets.splice(si, 1);
   reRenderSets(idx);
   setStatus('Set removed', '');
   setTimeout(() => setStatus(`Week ${currentSession.week}, Day ${currentSession.day}`, 'good'), 1500);
+}
+
+// ── Finish workout ──
+async function finishWorkout() {
+  setStatus('Finishing…', '');
+  try {
+    if (!activeWorkoutId) {
+      // Nothing logged yet — create a bare row so this day is marked done
+      await ensureWorkout();
+    }
+    setStatus('Workout done! 💪', 'good');
+    setTimeout(() => init(), 1200);
+  } catch(err) {
+    setStatus(`Error: ${err.message}`, 'err');
+  }
 }
 
 // ── Skip ──
 function openSkipModal() {
   if (!currentSession) return;
   document.getElementById('skip-modal-body').textContent =
-    `This will mark Week ${currentSession.week}, Day ${currentSession.day} as skipped so your program moves to the next session.`;
+    `Mark Week ${currentSession.week} Day ${currentSession.day} as skipped so your program moves forward.`;
   document.getElementById('skip-modal').hidden = false;
 }
-
-function closeSkipModal() {
-  document.getElementById('skip-modal').hidden = true;
-}
+function closeSkipModal() { document.getElementById('skip-modal').hidden = true; }
 
 async function confirmSkip() {
-  if (!currentSession) return;
   closeSkipModal();
-
-  const { week, day } = currentSession;
-  const skipName = `Power Block Week ${week} Day ${day} (skipped)`;
-  const today = new Date().toISOString();
-
+  setStatus('Skipping…', '');
   try {
-    setStatus('Marking as skipped…', '');
     await sb('workouts', {
       method: 'POST',
-      headers: { ...headers, 'Prefer': 'return=representation' },
+      headers: { ...BASE_HEADERS, 'Prefer': 'return=representation' },
       body: JSON.stringify({
-        name: skipName,
-        date: today,
+        name: `Power Block ${currentSession.label} (skipped)`,
+        date: new Date().toISOString().slice(0, 10),
+        workout_day_id: programDay.id,
         notes: 'Skipped'
       })
     });
-    setStatus(`Week ${week} Day ${day} skipped`, 'warn');
-    // Reload to get next session
+    setStatus(`Skipped — moving to next session`, 'warn');
     setTimeout(() => init(), 1200);
   } catch(err) {
     setStatus(`Skip failed: ${err.message}`, 'err');
@@ -844,35 +555,20 @@ function setStatus(msg, type) {
   el.textContent = msg;
   el.className = 'status-banner' + (type ? ` ${type}` : '');
 }
-
-function showEmpty(title, sub) {
+function showError(msg) {
+  setStatus(msg, 'err');
   document.getElementById('app-body').innerHTML = `
     <div class="done-state">
-      <div class="done-icon">📋</div>
-      <div class="done-title">${escHtml(title)}</div>
-      <div class="done-sub">${escHtml(sub)}</div>
+      <div class="done-icon">⚠️</div>
+      <div class="done-title">Something's wrong</div>
+      <div class="done-sub">${esc(msg)}</div>
     </div>`;
 }
-
-function showFreeform() {
-  // Render without program exercises
-  document.getElementById('app-body').innerHTML = `
-    <div class="done-state">
-      <div class="done-icon">🏋️</div>
-      <div class="done-title">Free log</div>
-      <div class="done-sub">No program exercises found. Log manually in Supabase or check your program setup.</div>
-    </div>`;
-}
-
-function escHtml(s) {
+function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// Close skip modal on backdrop click
-document.getElementById('skip-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeSkipModal();
-});
+document.getElementById('skip-modal').addEventListener('click', e => { if (e.target.id === 'skip-modal') closeSkipModal(); });
 
-// Boot
 init();
 </script>
