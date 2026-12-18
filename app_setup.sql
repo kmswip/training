@@ -59,6 +59,10 @@ END $$;
 DROP POLICY IF EXISTS app_delete_sets ON sets;
 CREATE POLICY app_delete_sets ON sets FOR DELETE TO anon USING (true);
 
+-- Let the app save "reps left in the tank" on a set after you log it
+DROP POLICY IF EXISTS app_update_sets ON sets;
+CREATE POLICY app_update_sets ON sets FOR UPDATE TO anon USING (true) WITH CHECK (true);
+
 -- April 2026 baseline, so Progress can compare against it
 INSERT INTO test_results (date, test, value, unit, notes)
 SELECT * FROM (VALUES

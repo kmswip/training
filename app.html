@@ -78,6 +78,18 @@ textarea.f{min-height:64px}
 .banner{padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:13px;margin-bottom:10px}
 .done-hero{text-align:center;padding:30px 10px}
 .done-hero .big{font-size:40px}
+
+.effort{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.effort .lab{font-size:12px;font-weight:600;color:var(--ink2)}
+.effort .seg{margin:6px 0}
+.effort .seg button{min-width:44px}
+.testrow{display:grid;grid-template-columns:1fr 96px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.testrow:first-child{border-top:0}
+.testrow input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:16px;background:#fafaf8}
+.testrow.saved input{background:var(--good-bg);border-color:#bfe0cd}
+.testrow .t{font-weight:600;font-size:14px}
+.bar{height:8px;background:#eee;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--good)}
 .painrow{display:flex;gap:8px;align-items:center;margin-top:6px}
 .painrow select{flex:1}
 .painrow input{width:70px}
@@ -131,27 +143,63 @@ const TEST_TARGETS = { // 2026 targets; reset after testing week
   'Dead hang':{t:60,better:'up'},'Broad jump':{t:76,better:'up'},'Push-ups':{t:30,better:'up'},
   'Squat 1RM':{t:185,better:'up'},'Deadlift 1RM':{t:205,better:'up'},'Pull-up assist':{t:0,better:'down'},
   'Pull-up reps':{t:1,better:'up'},'Cooper run':{t:1.4,better:'up'},'30-sec bike':{t:16,better:'up'},
-  'Waist':{t:null,better:'down'},'Hips':{t:null,better:null},'Glutes':{t:null,better:'up'},'Upper thigh':{t:null,better:null},
   'Single-leg balance L':{t:30,better:'up'},'Single-leg balance R':{t:30,better:'up'}
 };
-const TEST_UNITS = {'Body weight':'lb','Body fat':'%','FFMI':'','Dead hang':'sec','Broad jump':'in','Push-ups':'reps','Squat 1RM':'lb','Deadlift 1RM':'lb','Pull-up assist':'lb','Pull-up reps':'reps','Cooper run':'mi','30-sec bike':'cal','Waist':'in','Hips':'in','Glutes':'in','Upper thigh':'in','Single-leg balance L':'sec','Single-leg balance R':'sec'};
+const TEST_UNITS = {'Body weight':'lb','Body fat':'%','FFMI':'','Dead hang':'sec','Broad jump':'in','Push-ups':'reps','Squat 1RM':'lb','Deadlift 1RM':'lb','Pull-up assist':'lb','Pull-up reps':'reps','Cooper run':'mi','30-sec bike':'cal','Single-leg balance L':'sec','Single-leg balance R':'sec'};
 
-const YEAR_PLAN = [
-  {name:'Finish Power Block', start:'2026-11-24', end:'2026-12-27', days:'3', focus:'W3B–W5C'},
-  {name:'Testing week', start:'2026-12-28', end:'2027-01-03', days:'3 test days', focus:'Full battery'},
-  {name:'Easy weeks', start:'2027-01-04', end:'2027-01-24', days:'2–3', focus:'Moderate full body; Florida Jan 15–19 = rest'},
-  {name:'Hypertrophy 1', start:'2027-01-25', end:'2027-03-07', days:'3', focus:'Glutes, pull-up every session'},
-  {name:'Deload', start:'2027-03-08', end:'2027-03-14', days:'3 light', focus:'Recover'},
-  {name:'Strength 1', start:'2027-03-15', end:'2027-04-11', days:'3', focus:'3–5 reps on main lifts'},
-  {name:'Retest 2', start:'2027-04-12', end:'2027-04-18', days:'Tests', focus:'Scan, photos, tape, pull-up, Cooper, bike'},
-  {name:'Hypertrophy 2', start:'2027-04-19', end:'2027-05-30', days:'3', focus:'New exercises, more finishers'},
-  {name:'Deload / switch', start:'2027-05-31', end:'2027-06-06', days:'2', focus:'Move to 2-day setup'},
-  {name:'Summer Strength + Hold', start:'2027-06-07', end:'2027-09-26', days:'2', focus:'Heavy main lifts, keep glutes, circuit finisher'},
-  {name:'Deload / switch', start:'2027-09-27', end:'2027-10-03', days:'3 light', focus:'Back to 3 days'},
-  {name:'Hypertrophy 3', start:'2027-10-04', end:'2027-11-14', days:'3', focus:'Fall muscle push'},
-  {name:'Strength 2', start:'2027-11-15', end:'2027-12-12', days:'3', focus:'Heavy'},
-  {name:'Retest 4', start:'2027-12-13', end:'2027-12-19', days:'Tests', focus:'Full year-end battery'}
+const YEAR_PLAN = [ // z2 = Zone 2 minutes per week target
+  {name:'Finish Power Block', start:'2026-11-24', end:'2026-12-27', days:'3', focus:'W3B–W5C', z2:0},
+  {name:'Testing week', start:'2026-12-28', end:'2027-01-03', days:'3 test days', focus:'Full battery', z2:0},
+  {name:'Easy weeks', start:'2027-01-04', end:'2027-01-24', days:'2–3', focus:'Moderate full body; Florida Jan 15–19 = rest', z2:60},
+  {name:'Hypertrophy 1', start:'2027-01-25', end:'2027-03-07', days:'3', focus:'Glutes, pull-up every session', z2:70},
+  {name:'Deload', start:'2027-03-08', end:'2027-03-14', days:'3 light', focus:'Recover', z2:60},
+  {name:'Strength 1', start:'2027-03-15', end:'2027-04-11', days:'3', focus:'3–5 reps on main lifts', z2:100},
+  {name:'Retest 2', start:'2027-04-12', end:'2027-04-18', days:'Tests', focus:'Scan, photos, pull-up, Cooper, bike', z2:90},
+  {name:'Hypertrophy 2', start:'2027-04-19', end:'2027-05-30', days:'3', focus:'New exercises, more finishers', z2:120},
+  {name:'Deload / switch', start:'2027-05-31', end:'2027-06-06', days:'2', focus:'Move to 2-day setup', z2:60},
+  {name:'Summer Strength + Hold', start:'2027-06-07', end:'2027-09-26', days:'2', focus:'Heavy main lifts, keep glutes, circuit finisher', z2:135},
+  {name:'Retest 3', start:'2027-07-26', end:'2027-08-01', days:'Tests', focus:'Midsummer check', z2:135},
+  {name:'Deload / switch', start:'2027-09-27', end:'2027-10-03', days:'3 light', focus:'Back to 3 days', z2:60},
+  {name:'Hypertrophy 3', start:'2027-10-04', end:'2027-11-14', days:'3', focus:'Fall muscle push', z2:120},
+  {name:'Strength 2', start:'2027-11-15', end:'2027-12-12', days:'3', focus:'Heavy', z2:120},
+  {name:'Retest 4', start:'2027-12-13', end:'2027-12-19', days:'Tests', focus:'Full year-end battery', z2:90}
 ];
+
+// Testing week: same battery as April 2026. kind: num = type a result, check = tick it off
+const TEST_DAYS = [
+  {day:'Day 1', when:'Mon', items:[
+    {k:'Body weight', how:'Evolt 360, fasted, before anything else'},{k:'Body fat', how:'Evolt 360'},{k:'FFMI', how:'Evolt 360'},
+    {k:'Progress photos', kind:'check', how:'Same 4 poses as April'},
+    {k:'Dead hang', how:'Walk in fresh, no warm-up. Seconds'},
+    {k:'Broad jump', how:'Best of 3, in inches (6\'2" = 74)'},
+    {k:'Movement screen photos', kind:'check', how:'Overhead squat, hip hinge, shoulder scratch'},
+    {k:'Single-leg balance L', how:'Seconds, up to 30'},{k:'Single-leg balance R', how:'Seconds, up to 30'},
+    {k:'30-sec bike', how:'All out, end of session. Calories'}]},
+  {day:'Day 2', when:'Tue', items:[
+    {k:'Push-ups', how:'Max unbroken, fresh'},
+    {k:'Pull-up reps', how:'One unassisted attempt (0 if no rep)'},
+    {k:'Pull-up assist', how:'Lightest machine assist for a clean rep. Lower is better'},
+    {k:'Squat 1RM', how:'Pelvic floor warm-up + exhale-then-brace first. Heavy legs? Move to Sat'},
+    {k:'Deadlift 1RM', how:'Same warm-up and brace'}]},
+  {day:'Day 3', when:'Thu', items:[{k:'Cooper run', how:'12 minutes, miles covered'}]}
+];
+function currentPlan(ds=localDate()){ return YEAR_PLAN.filter(b=>ds>=b.start&&ds<=b.end).slice(-1)[0]||null; }
+function testingWindow(ds=localDate()){ return YEAR_PLAN.find(b=>/test/i.test(b.name)&&ds>=b.start&&ds<=b.end)||null; }
+
+// ───────────────── Effort (reps left in the tank) ─────────────────
+// Target reps-in-reserve by block type; a cue like "RPE 7-8" overrides it.
+function blockKind(){ const n=norm(S.block?.name||''); if(/power/.test(n)) return 'power'; if(/strength/.test(n)) return 'strength'; if(/deload|easy/.test(n)) return 'easy'; return 'hypertrophy'; }
+const EFFORT = {power:[2,3], strength:[1,2], hypertrophy:[1,2], easy:[3,4]};
+function targetRir(pe){
+  const m=String(pe?.cue||'').match(/RPE\s*(\d+(?:\.\d)?)(?:\s*[-–]\s*(\d+(?:\.\d)?))?/i);
+  if(m){ const hi=+(m[2]||m[1]), lo=+m[1]; return [Math.max(0,Math.round(10-hi)), Math.max(0,Math.round(10-lo))]; }
+  if(/peak|heav|best of/i.test(pe?.cue||'')) return [1,2];
+  return EFFORT[blockKind()];
+}
+const NO_EFFORT = /jump|bound|throw|slam|toss|carry|plank|hang|sprint|skip/i;
+function tooEasy(r,tr){ return r!=null && r>=Math.min(4, tr[1]+2); }
+function rirLabel([a,b]){ return a===b? `${a} left` : `${a}–${b} left`; }
+function parseRir(notes){ const m=String(notes||'').match(/rir=(\d+)/); return m? +m[1] : null; }
 
 // ───────────────── Data helpers ─────────────────
 const H = {apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`, 'Content-Type':'application/json'};
@@ -196,7 +244,7 @@ async function loadAll(){
   const [workouts, exercises, sets] = await Promise.all([
     sbAll('workouts?select=id,date,name,workout_day_id&order=date.asc,id.asc'),
     sbAll('exercises?select=id,workout_id,name&order=id.asc'),
-    sbAll('sets?select=id,exercise_id,reps,weight_lbs&order=id.asc')
+    sbAll('sets?select=id,exercise_id,reps,weight_lbs,notes&order=id.asc')
   ]);
   S.workouts = workouts||[];
   S.doneIds = new Set(S.workouts.map(w=>w.workout_day_id).filter(Boolean));
@@ -229,7 +277,7 @@ function buildHistory(workouts, exercises, sets){
   const byName = {};
   exercises.forEach(e=>{
     const w = wById[e.workout_id]; if(!w) return;
-    const ss = (setsByEx[e.id]||[]).map(s=>({reps:+s.reps||0, weight:+s.weight_lbs||0}));
+    const ss = (setsByEx[e.id]||[]).map(s=>({id:s.id, reps:+s.reps||0, weight:+s.weight_lbs||0, rir:parseRir(s.notes)}));
     if(!ss.length) return;
     const k = norm(e.name);
     const arr = (byName[k] ||= []);
@@ -246,18 +294,31 @@ const LOWER = /squat|deadlift|rdl|romanian|hip thrust|trap bar|leg press|lunge|s
 function parseReps(r){ const m = String(r||'').match(/^\s*(\d+)/); return m? +m[1] : null; }
 function repsLabel(r){ return String(r||'').replace(/^\s*\d+(-\d+)?\s*/,'').trim(); }
 function isTimed(r){ return /sec|min|ft|yd|m\b/i.test(String(r||'')); }
+// Weight targets come from an estimated max (weight, reps done, reps left),
+// so dropping from 5s to 3s raises the weight instead of repeating it.
+function e1rm(w,reps,rir){ return w*(1+(reps+(rir??2))/30); }
+function roundW(w,name){ const step = /barbell|back squat|front squat|deadlift|trap bar|rdl|romanian|hip thrust/i.test(name)? 5 : 2.5; return Math.round(w/step)*step; }
 function targetFor(pe){
   const hist = S.history[norm(pe.name)] || [];
   const last = hist.find(h=>h.date < localDate()) || hist[0];
   const targetReps = parseReps(pe.reps);
-  if(!last) return {weight:null, last:null, reps:targetReps};
+  const tr = targetRir(pe);
+  if(!last) return {weight:null, last:null, reps:targetReps, tr};
   const top = Math.max(...last.sets.map(s=>s.weight));
+  if(!(top>0) || !targetReps || isTimed(pe.reps)) return {weight:top||null, last, reps:targetReps, tr};
   const topSets = last.sets.filter(s=>s.weight===top);
-  let weight = top || null, bumped=false;
-  if (top>0 && targetReps && !isTimed(pe.reps) && topSets.length >= Math.min(+pe.sets||1, last.sets.length) && topSets.every(s=>s.reps>=targetReps)) {
-    weight = top + (LOWER.test(pe.name) ? 5 : (/db|dumbbell/i.test(pe.name)?5:2.5)); bumped=true;
-  }
-  return {weight, last, reps:targetReps, bumped};
+  const lastRir = [...last.sets].reverse().find(s=>s.rir!=null)?.rir ?? null;
+  const missed = topSets.some(s=>s.reps<targetReps);
+  const best = Math.max(...last.sets.filter(s=>s.weight>0).map(s=>e1rm(s.weight,s.reps, s.rir ?? lastRir ?? 2)));
+  const aimRir = (tr[0]+tr[1])/2;
+  let weight = roundW(best/(1+(targetReps+aimRir)/30), pe.name);
+  let why = '';
+  if(lastRir===0 && missed){ weight=Math.min(weight, top); why='hold: last time was max effort'; }
+  else if(tooEasy(lastRir,tr)){ weight=Math.max(weight, roundW(top*1.05, pe.name)); why=`up: last time had ${lastRir} left`; }
+  else if(lastRir==null && topSets.every(s=>s.reps>=targetReps)){ weight=Math.max(weight, top + (LOWER.test(pe.name)?5:2.5)); }
+  weight = Math.min(weight, roundW(top*1.12, pe.name)); // never jump more than ~12% in one session
+  if(targetReps <= Math.max(...topSets.map(s=>s.reps)) && !(lastRir===0 && missed)) weight=Math.max(weight, top);
+  return {weight, last, reps:targetReps, bumped: weight>top, held: weight===top, why, tr, lastRir};
 }
 
 // ───────────────── Modifications ─────────────────
@@ -323,6 +384,13 @@ function applyMods(pe, base){
 // ───────────────── Header ─────────────────
 function sessionLabel(d){ const m=String(d?.session_name||'').match(/W(\d+)([A-Z])/i); return m?`Week ${m[1]} · Day ${m[2].toUpperCase()}`: (d?.session_name||d?.day_name||''); }
 function renderHeader(){
+  const tw=testingWindow();
+  if((tw||S.blockComplete||!S.day) && !S.showLift && !S.session?.started){
+    document.getElementById('hdr-eyebrow').textContent = S.blockComplete? `${S.block?.name||''} done` : 'Training';
+    document.getElementById('hdr-title').textContent = tw?.name || 'Testing week';
+    document.getElementById('hdr-sub').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+    return;
+  }
   document.getElementById('hdr-eyebrow').textContent = S.block?.name || 'Training';
   document.getElementById('hdr-title').textContent = S.blockComplete ? 'Block complete' : sessionLabel(S.day);
   const f = S.day?.focus ? S.day.focus+' · ' : '';
@@ -337,8 +405,10 @@ function renderSetupBanner(){
 function focusKind(){ const f=norm((S.day?.focus||'')+' '+(S.day?.session_name||'')); if(/lower/.test(f)) return 'lower'; if(/upper/.test(f)) return 'upper'; return 'total'; }
 function renderToday(){
   const v=document.getElementById('view-today');
+  const tw=testingWindow();
+  renderHeader();
+  if((tw || S.blockComplete || !S.day) && !S.showLift && !S.session?.started){ v.innerHTML = testingView(tw); return; }
   if(!S.day){ v.innerHTML=`<div class="card"><div class="card-b" style="padding-top:12px">No sessions found for this block.</div></div>`; return; }
-  if(S.blockComplete && !S.session){ v.innerHTML=`<div class="card"><div class="done-hero"><div class="big">🏁</div><b>${esc(S.block.name)} is done.</b><p class="muted">Testing week is next. Log results under Progress.</p></div></div>`; return; }
   if(!S.session) S.session = buildSession();
   const ci = S.checkin;
   v.innerHTML = `
@@ -356,6 +426,45 @@ function renderToday(){
         <button class="btn" onclick="finishSession()">Finish ✓</button>
       </div></div></div>`;
 }
+// ───────────────── Testing week ─────────────────
+function testSince(tw){ if(tw) return tw.start; const d=new Date(); d.setDate(d.getDate()-10); return localDate(d); }
+function testingView(tw){
+  const since=testSince(tw);
+  const byTest={}; S.tests.forEach(t=>(byTest[t.test] ||= []).push(t));
+  const all=TEST_DAYS.flatMap(d=>d.items); const done=all.filter(it=>(byTest[it.k]||[]).some(t=>t.date>=since)).length;
+  const head = `<div class="card"><div class="card-h"><div><h2>${esc(tw?.name||'Testing week')}</h2><div class="muted small">${tw?`${fmtDate(tw.start)} – ${fmtDate(tw.end)} · `:''}Same battery as April 2026. Results set your next block's weights.</div></div><span class="meta">${done}/${all.length}</span></div>
+    <div class="card-b"><div class="bar"><div style="width:${Math.round(100*done/all.length)}%"></div></div></div></div>`;
+  const days = TEST_DAYS.map((d,di)=>{
+    const n=d.items.filter(it=>(byTest[it.k]||[]).some(t=>t.date>=since)).length;
+    return `<div class="card ${n===d.items.length?'collapsed':''}"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><h2>${d.day} · ${d.when}</h2><span class="meta">${n}/${d.items.length}</span></div><div class="card-b">
+      ${d.items.map((it,ii)=>testRow(it,byTest[it.k]||[],since,`${di}-${ii}`)).join('')}</div></div>`;
+  }).join('');
+  const lift = S.day && !S.blockComplete ? `<button class="btn ghost" style="margin:4px 0 12px" onclick="S.showLift=true;renderToday()">Show today's lifting session instead</button>` : '';
+  return head + days + lift + cardioCard();
+}
+function testRow(it, arr, since, id){
+  const now=[...arr].reverse().find(t=>t.date>=since);
+  const base=arr.find(t=>t.date<since) || null;
+  if(it.kind==='check') return `<label class="check ${now?'done':''}"><input type="checkbox" ${now?'checked':''} ${now?'disabled':''} onchange="saveTest('${esc(it.k)}',1,'${id}')"><span><b>${esc(it.k)}</b><div class="muted small">${esc(it.how)}</div></span></label>`;
+  const tg=TEST_TARGETS[it.k]||{}; const u=TEST_UNITS[it.k]||'';
+  let cmp='';
+  if(now && base){ const diff=+(now.value-base.value).toFixed(2); const good= tg.better==='up'? diff>0 : tg.better==='down'? diff<0 : null; cmp=` · <span class="${good==null||diff===0?'':good?'up':'down'}">${diff>0?'+':''}${diff}${u?' '+u:''} vs ${fmtDate(base.date)}</span>`; }
+  return `<div class="testrow ${now?'saved':''}"><div><div class="t">${esc(it.k)}</div><div class="muted small">${esc(it.how)}</div>
+    <div class="small">${base?`Last: ${base.value}${u?' '+u:''}`:'No earlier result'}${tg.t!=null?` · goal ${tg.t}`:''}${cmp}</div></div>
+    <input type="number" step="any" inputmode="decimal" id="test-${id}" value="${now?now.value:''}" placeholder="${u||'#'}" onchange="saveTest('${esc(it.k)}',this.value,'${id}')"></div>`;
+}
+async function saveTest(test, value, id){
+  value=parseFloat(value); if(isNaN(value)) return;
+  const since=testSince(testingWindow());
+  const prev=S.tests.find(t=>t.test===test && t.date>=since && t.id);
+  const row={test, value, unit:TEST_UNITS[test]||'', date:localDate(), notes:null};
+  try{
+    if(prev){ await sb(`test_results?id=eq.${prev.id}`,{method:'PATCH',body:JSON.stringify({value})}); prev.value=value; }
+    else { const r=await post('test_results',row); S.tests.push(r?.[0]||row); S.tests.sort((a,b)=>a.date.localeCompare(b.date)); }
+    setStatus(`Saved ${test}: ${value}`,'good'); renderToday(); renderProgress();
+  }catch(e){ setStatus('Not saved. Run app_setup.sql in Supabase once.','err'); }
+}
+
 function buildSession(){
   if(S.checkin && !S.modsLoaded){ S.mods = S.checkin.mods?.length ? S.checkin.mods : buildMods(S.checkin); S.modsLoaded=true; }
   const exercises = S.programEx.map(pe=>{ const base=targetFor(pe); const ex=applyMods(pe, base); return {...ex, base, pe, logged:[]} });
@@ -415,7 +524,8 @@ function lastLine(ex){
   const last=ex.base?.last; if(!last) return `<div class="ex-target">No history yet${ex.targetWeight?` · Start <b>${ex.targetWeight}</b>`:''}</div>`;
   const reps = last.sets.map(s=>s.reps).join('/');
   const top = Math.max(...last.sets.map(s=>s.weight));
-  return `<div class="ex-target">Last (${fmtDate(last.date)}): ${top||'BW'} × ${reps}${ex.targetWeight!=null?` · Today <b>${ex.targetWeight}</b>${ex.base?.bumped&&ex.scale===1&&!ex.origName?' ↑':''}`:''}</div>`;
+  const lr = ex.base?.lastRir;
+  return `<div class="ex-target">Last (${fmtDate(last.date)}): ${top||'BW'} × ${reps}${lr!=null?` · ${lr} left`:''}${ex.targetWeight!=null?` · Today <b>${ex.targetWeight}</b>${ex.base?.bumped&&ex.scale===1&&!ex.origName?' ↑':''}`:''}</div>${ex.base?.why&&ex.scale===1&&!ex.origName?`<div class="ex-cue">${esc(ex.base.why)}</div>`:''}`;
 }
 function setRows(key, ex, unitLabel){
   const n = Math.max(ex.sets, ex.logged.length);
@@ -441,7 +551,23 @@ function exCard(ex,i){
     ${lastLine(ex)}
     ${ex.cue?`<div class="ex-cue">${esc(ex.cue)}</div>`:''}
     ${setRows('ex'+i, ex, 'lb')}
+    ${effortRow('ex'+i, ex)}
   </div></div>`;
+}
+function effortRow(k, ex){
+  if(isTimed(ex.reps) || !parseReps(ex.reps) || NO_EFFORT.test(ex.name)) return '';
+  const tr = targetRir(ex.pe||ex);
+  const opts=[0,1,2,3,4];
+  const flag = ex.rir==null? '' : tooEasy(ex.rir,tr)? '<span class="pill warn">too easy, weight goes up next time</span>' : ex.rir<tr[0]? '<span class="pill bad">harder than planned</span>' : '<span class="pill good">on target</span>';
+  return `<div class="effort"><div class="lab">Reps left in the tank on your last set <span class="muted">· aim ${rirLabel(tr)}</span></div>
+    <div class="seg">${opts.map(o=>`<button class="${ex.rir===o?'on':''}" onclick="setEffort('${k}',${o})">${o===4?'4+':o}</button>`).join('')}</div>${flag}</div>`;
+}
+async function setEffort(k,v){
+  const ex=exByKey(k); ex.rir=v; renderToday();
+  const lastSet=[...ex.logged].reverse().find(x=>x&&x.id);
+  if(!lastSet) return; // saved with the next set you tick off
+  try{ await sb(`sets?id=eq.${lastSet.id}`,{method:'PATCH',body:JSON.stringify({notes:`rir=${v}`})}); lastSet.rir=v; setStatus(`Effort saved: ${v===4?'4+':v} left`,'good'); }
+  catch(e){ setStatus('Effort not saved. Run app_setup.sql in Supabase once.','err'); }
 }
 function exByKey(k){ return k==='pu' ? S.session.pullup : S.session.exercises[+k.slice(2)]; }
 function addSet(k){ exByKey(k).sets++; renderToday(); }
@@ -470,12 +596,16 @@ async function toggleSet(k,i){
   const r = parseInt(document.getElementById(`${k}-r-${i}`).value);
   if(!r){ document.getElementById(`${k}-r-${i}`).focus(); return; }
   const entry={weight:w,reps:r}; ex.workW=w; if(ex.edits) delete ex.edits[i]; ex.logged[i]=entry; ex.logged=ex.logged.filter(Boolean); renderToday();
-  try{ const eid=await ensureExercise(ex); const res=await post('sets',{exercise_id:eid, reps:r, weight_lbs:w, notes:null}); entry.id=res?.[0]?.id; setStatus(`Saved ${w||'BW'} × ${r}`,'good'); }
+  try{ const eid=await ensureExercise(ex); const res=await post('sets',{exercise_id:eid, reps:r, weight_lbs:w, notes: ex.rir!=null? `rir=${ex.rir}` : null}); entry.id=res?.[0]?.id; setStatus(`Saved ${w||'BW'} × ${r}`,'good'); }
   catch(e){ ex.logged.splice(ex.logged.indexOf(entry),1); renderToday(); setStatus('Save failed: '+e.message,'err'); }
 }
 
+function zone2ThisWeek(){ const wk=weekStart(localDate()); return S.cardio.filter(c=>weekStart(c.date)===wk && (c.kind==='zone2'||c.kind==='walk')).reduce((a,c)=>a+(+c.minutes||0),0); }
 function cardioCard(){
-  return `<div class="card collapsed"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><h2>Cardio</h2><span class="meta">log</span></div><div class="card-b">
+  const goal=currentPlan()?.z2||0, got=zone2ThisWeek();
+  const wkIntervals=S.cardio.some(c=>c.kind==='intervals' && weekStart(c.date)===weekStart(localDate()));
+  return `<div class="card collapsed"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><h2>Cardio</h2><span class="meta">${goal?`Zone 2 ${got}/${goal} min${wkIntervals?' · 4x4 ✓':''}`:'log'}</span></div><div class="card-b">
+    ${goal?`<div class="bar" style="margin-bottom:8px"><div style="width:${Math.min(100,Math.round(100*got/goal))}%"></div></div>`:''}
     <div class="grid2"><div><label class="lab">Type</label><select class="f" id="c-kind"><option value="zone2">Zone 2</option><option value="intervals">Intervals (4x4)</option><option value="walk">Walk</option><option value="other">Other</option></select></div>
     <div><label class="lab">Minutes</label><input class="f" id="c-min" type="number" inputmode="numeric"></div></div>
     <label class="lab">Activity</label><input class="f" id="c-act" placeholder="Incline walk, bike, rower…">
@@ -508,8 +638,23 @@ function confirmSkip(){ const b=document.querySelector('[onclick="skipSession()"
 // ───────────────── Progress ─────────────────
 function renderProgress(){
   const v=document.getElementById('view-progress');
-  v.innerHTML = testsCard() + logTestCard() + liftCard() + weeklyCard() + checkinLogCard();
+  v.innerHTML = effortCard() + testsCard() + logTestCard() + liftCard() + weeklyCard() + checkinLogCard();
   drawLift();
+}
+// Lifts whose last two logged sessions both had more left than the plan calls for
+function effortCard(){
+  const tr=EFFORT[blockKind()];
+  const rows=Object.values(S.history).map(a=>{
+    const withRir=a.filter(e=>e.sets.some(x=>x.rir!=null)).slice(0,2);
+    if(!withRir.length) return null;
+    const lr=withRir.map(e=>[...e.sets].reverse().find(x=>x.rir!=null).rir);
+    const easy = lr.length===2 && lr.every(r=>tooEasy(r,tr));
+    const tooHard = lr[0]===0 && tr[0]>0;
+    return {name:a[0].name, date:withRir[0].date, lr, easy, tooHard};
+  }).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  if(!rows.length) return `<div class="card"><div class="card-h"><h2>Effort check</h2><span class="meta">aim ${rirLabel(tr)}</span></div><div class="card-b muted small">Tap "reps left in the tank" after your last set of each lift. Lifts that stay too easy get flagged here, and the weight goes up on its own.</div></div>`;
+  return `<div class="card"><div class="card-h"><h2>Effort check</h2><span class="meta">aim ${rirLabel(tr)}</span></div><div class="card-b"><table><tr><th>Lift</th><th>Left (last 2)</th><th></th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.name)}<div class="muted small">${fmtDate(r.date)}</div></td><td>${r.lr.join(', ')}</td><td>${r.easy?'<span class="pill warn">too easy</span>':r.tooHard?'<span class="pill bad">maxed</span>':'<span class="pill good">ok</span>'}</td></tr>`).join('')}</table></div></div>`;
 }
 function testsCard(){
   const byTest={}; S.tests.forEach(t=>(byTest[t.test] ||= []).push(t));
@@ -551,7 +696,7 @@ function liftCard(){
 function drawLift(){
   const box=document.getElementById('lift-chart'); if(!box) return;
   const a=[...(S.history[S.liftSel]||[])].reverse();
-  const pts=a.map(s=>{ const e=Math.max(...s.sets.map(x=>x.weight*(1+Math.min(x.reps,12)/30))); return {d:s.date, e:Math.round(e), top:Math.max(...s.sets.map(x=>x.weight)), reps:s.sets.map(x=>x.reps).join('/')}; }).filter(p=>p.e>0);
+  const pts=a.map(s=>{ const e=Math.max(...s.sets.map(x=>x.weight*(1+Math.min(x.reps+(x.rir??0),12)/30))); const lr=[...s.sets].reverse().find(x=>x.rir!=null)?.rir; return {d:s.date, e:Math.round(e), top:Math.max(...s.sets.map(x=>x.weight)), reps:s.sets.map(x=>x.reps).join('/'), lr}; }).filter(p=>p.e>0);
   if(pts.length<2){ box.innerHTML='<p class="muted small" style="margin-top:8px">Not enough history yet.</p>'; return; }
   const W=340,Hh=160,pl=34,pr=10,pt=12,pb=22; const vals=pts.map(p=>p.e); let lo=Math.min(...vals), hi=Math.max(...vals); const pad=Math.max(5,(hi-lo)*0.15); lo=Math.floor((lo-pad)/5)*5; hi=Math.ceil((hi+pad)/5)*5;
   const x=i=>pl+(W-pl-pr)*(i/(pts.length-1)), y=v=>pt+(Hh-pt-pb)*(1-(v-lo)/(hi-lo));
@@ -563,7 +708,7 @@ function drawLift(){
     ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.e)}" r="3" fill="#2f5fb8"/>`).join('')}
     <text x="${pl}" y="${Hh-6}" font-size="10" fill="#9d998f">${fmtDate(pts[0].d)}</text><text x="${W-pr}" y="${Hh-6}" font-size="10" fill="#9d998f" text-anchor="end">${fmtDate(pts[pts.length-1].d)}</text>
   </svg>`;
-  document.getElementById('lift-table').innerHTML=`<table style="margin-top:6px"><tr><th>Date</th><th>Top</th><th>Reps</th><th>Est. max</th></tr>${pts.slice(-6).reverse().map(p=>`<tr><td>${fmtDate(p.d)}</td><td>${p.top}</td><td>${p.reps}</td><td>${p.e}</td></tr>`).join('')}</table>`;
+  document.getElementById('lift-table').innerHTML=`<table style="margin-top:6px"><tr><th>Date</th><th>Top</th><th>Reps</th><th>Left</th><th>Est. max</th></tr>${pts.slice(-6).reverse().map(p=>`<tr><td>${fmtDate(p.d)}</td><td>${p.top}</td><td>${p.reps}</td><td>${p.lr??'—'}</td><td>${p.e}</td></tr>`).join('')}</table>`;
 }
 function weekStart(ds){ const [y,m,d]=ds.split('-').map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()-((dt.getDay()+6)%7)); return localDate(dt); }
 function weeklyCard(){
@@ -591,7 +736,7 @@ function renderPlan(){
     ${S.block?.notes?`<p class="muted small">${esc(S.block.notes)}</p>`:''}</div></div>
   <div class="card"><div class="card-h"><h2>Coming up</h2><span class="meta">targets update as you log</span></div><div class="card-b">
     ${upcoming.length? upcoming.map((d,i)=>`<details ${i===0?'open':''} style="border-top:1px solid var(--line);padding:8px 0"><summary><b>${esc(d.session_name||d.day_name)}</b> <span class="muted small">${esc(d.focus||'')}${i===0?' · next':''}</span></summary>
-      <table style="margin-top:4px">${(S.dayEx[d.id]||[]).map(pe=>{const t=targetFor(pe);return `<tr><td>${esc(pe.name)}</td><td class="muted">${pe.sets}×${esc(pe.reps||'')}</td><td>${t.weight?`<b>${t.weight}</b>`:''}</td></tr>`}).join('')}</table></details>`).join('') : '<p class="muted">Nothing left in this block.</p>'}
+      <table style="margin-top:4px">${(S.dayEx[d.id]||[]).map(pe=>{const t=targetFor(pe);return `<tr><td>${esc(pe.name)}</td><td class="muted">${pe.sets}×${esc(pe.reps||'')}${parseReps(pe.reps)&&!isTimed(pe.reps)&&!NO_EFFORT.test(pe.name)?`<div class="small">${rirLabel(t.tr||targetRir(pe))}</div>`:''}</td><td>${t.weight?`<b>${t.weight}</b>`:''}</td></tr>`}).join('')}</table></details>`).join('') : '<p class="muted">Nothing left in this block.</p>'}
   </div></div>
   <div class="card"><div class="card-h"><h2>The year</h2><span class="meta">2027 plan</span></div><div class="card-b"><table><tr><th>Block</th><th>Dates</th><th>Days</th></tr>
     ${YEAR_PLAN.map(b=>`<tr class="${today>=b.start&&today<=b.end?'now':''}"><td><b>${esc(b.name)}</b><div class="muted small">${esc(b.focus)}</div></td><td class="small">${fmtDate(b.start)} – ${fmtDate(b.end)}</td><td class="small">${esc(b.days)}</td></tr>`).join('')}
