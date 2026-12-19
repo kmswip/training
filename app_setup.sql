@@ -41,7 +41,16 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at timestamptz DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS body_log (
+  date date PRIMARY KEY,    -- one row per day
+  weight numeric,           -- morning weight, lb
+  protein numeric,          -- grams for the day
+  notes text,
+  updated_at timestamptz DEFAULT now()
+);
+
 ALTER TABLE checkins     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE body_log     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE test_results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cardio_log   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
@@ -49,7 +58,7 @@ ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['checkins','test_results','cardio_log','app_settings'] LOOP
+  FOREACH t IN ARRAY ARRAY['checkins','test_results','cardio_log','app_settings','body_log'] LOOP
     EXECUTE format('DROP POLICY IF EXISTS app_all ON %I', t);
     EXECUTE format('CREATE POLICY app_all ON %I FOR ALL TO anon USING (true) WITH CHECK (true)', t);
   END LOOP;

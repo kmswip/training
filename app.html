@@ -184,6 +184,17 @@ const TEST_DAYS = [
   {day:'Day 3', when:'Thu', items:[{k:'Cooper run', how:'12 minutes, miles covered'}]}
 ];
 function currentPlan(ds=localDate()){ return YEAR_PLAN.filter(b=>ds>=b.start&&ds<=b.end).slice(-1)[0]||null; }
+// Body composition phases (weekly change of the 7-day average weight, lb). Set from the DEXA scans.
+const PHASES = [
+  {name:'Build 1', start:'2027-01-04', end:'2027-03-14', lo:0.25, hi:0.5, kind:'build'},
+  {name:'Hold', start:'2027-03-15', end:'2027-04-18', lo:-0.5, hi:0.5, kind:'hold'},
+  {name:'Lean-out', start:'2027-04-19', end:'2027-06-06', lo:-1, hi:-0.5, kind:'lean'},
+  {name:'Hold', start:'2027-06-07', end:'2027-10-03', lo:-0.5, hi:0.5, kind:'hold'},
+  {name:'Build 2', start:'2027-10-04', end:'2027-11-14', lo:0.25, hi:0.5, kind:'build'},
+  {name:'Hold', start:'2027-11-15', end:'2027-12-19', lo:-0.5, hi:0.5, kind:'hold'}
+];
+const PROTEIN = [120,135];
+function phaseFor(ds=localDate()){ return PHASES.find(p=>ds>=p.start&&ds<=p.end)||null; }
 function testingWindow(ds=localDate()){ return YEAR_PLAN.find(b=>/test/i.test(b.name)&&ds>=b.start&&ds<=b.end)||null; }
 
 // ───────────────── Effort (reps left in the tank) ─────────────────
@@ -223,7 +234,7 @@ function setStatus(msg, type=''){const el=document.getElementById('status'); el.
 
 // ───────────────── State ─────────────────
 const S = {
-  missingTables:new Set(), block:null, days:[], doneIds:new Set(), day:null, dayIdx:-1, programEx:[],
+  missingTables:new Set(), body:[], block:null, days:[], doneIds:new Set(), day:null, dayIdx:-1, programEx:[],
   history:{}, // normName -> [{date, sets:[{reps,weight}]}] newest first
   allSessions:[], settings:{}, checkin:null, mods:[], session:null, tests:[], cardio:[], checkins:[]
 };
@@ -260,12 +271,13 @@ async function loadAll(){
     pex.filter(e=>e.active!==false).forEach(e=>{(S.dayEx[e.day_id] ||= []).push(e)});
   }
   S.programEx = S.dayEx[S.day?.id] || [];
-  const [tests, cardio, checkins] = await Promise.all([
+  const [tests, cardio, checkins, body] = await Promise.all([
     trySb('test_results?select=*&order=date.asc', []),
     trySb('cardio_log?select=*&order=date.desc&limit=200', []),
-    trySb('checkins?select=*&order=created_at.desc&limit=60', [])
+    trySb('checkins?select=*&order=created_at.desc&limit=60', []),
+    trySb('body_log?select=*&order=date.asc', [])
   ]);
-  S.tests=tests||[]; S.cardio=cardio||[]; S.checkins=checkins||[];
+  S.tests=tests||[]; S.cardio=cardio||[]; S.checkins=checkins||[]; S.body=body||[];
   S.checkin = S.checkins.find(c=>c.date===today && c.workout_day_id===S.day?.id) || null;
   setStatus('');
   renderSetupBanner(); renderHeader(); renderToday(); renderProgress(); renderPlan();
@@ -407,11 +419,12 @@ function renderToday(){
   const v=document.getElementById('view-today');
   const tw=testingWindow();
   renderHeader();
-  if((tw || S.blockComplete || !S.day) && !S.showLift && !S.session?.started){ v.innerHTML = testingView(tw); return; }
+  if((tw || S.blockComplete || !S.day) && !S.showLift && !S.session?.started){ v.innerHTML = bodyCard() + testingView(tw); return; }
   if(!S.day){ v.innerHTML=`<div class="card"><div class="card-b" style="padding-top:12px">No sessions found for this block.</div></div>`; return; }
   if(!S.session) S.session = buildSession();
   const ci = S.checkin;
   v.innerHTML = `
+    ${bodyCard()}
     ${checkinCard()}
     ${S.session.started ? '' : `<button class="btn blue" style="margin:4px 0 12px" onclick="startSession()">Start session</button>`}
     ${listCard('warmup','Warm-up', S.session.warmup)}
@@ -426,6 +439,76 @@ function renderToday(){
         <button class="btn" onclick="finishSession()">Finish ✓</button>
       </div></div></div>`;
 }
+// ───────────────── Body: daily weight + protein ─────────────────
+function addDays(ds,n){ const [y,m,d]=ds.split('-').map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()+n); return localDate(dt); }
+function bodyRow(ds){ return S.body.find(b=>b.date===ds)||null; }
+function avgOf(rows,f){ const v=rows.map(r=>r[f]).filter(x=>x!=null&&x!=='').map(Number); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; }
+function avg7(end, f='weight'){ const start=addDays(end,-6); const rows=S.body.filter(b=>b.date>=start&&b.date<=end); const v=rows.filter(r=>r[f]!=null); return v.length>=3? avgOf(v,f) : null; }
+function weeklyBody(n=8){ // Mon-Sun weeks, newest first
+  const out=[]; let wk=weekStart(localDate());
+  for(let i=0;i<n;i++){ const end=addDays(wk,6); const rows=S.body.filter(b=>b.date>=wk&&b.date<=end);
+    const w=rows.filter(r=>r.weight!=null), pr=rows.filter(r=>r.protein!=null);
+    out.push({wk, avg: w.length>=3? avgOf(w,'weight'):null, n:w.length, protein: pr.length? avgOf(pr,'protein'):null, phase:phaseFor(addDays(wk,3))});
+    wk=addDays(wk,-7); }
+  out.forEach((w,i)=>{ const prev=out[i+1]; w.change = (w.avg!=null&&prev?.avg!=null)? +(w.avg-prev.avg).toFixed(2) : null; });
+  return out;
+}
+function rateStatus(change, ph){
+  if(change==null||!ph) return '';
+  if(change>ph.hi) return 'fast'; if(change<ph.lo) return 'slow'; return 'ok';
+}
+function bodyAdvice(){
+  const ph=phaseFor(); if(!ph) return 'Baseline weeks: log daily so the January DEXA has an average to sit next to.';
+  const wk=weeklyBody(4).slice(1).filter(w=>w.change!=null); // completed weeks
+  const st=wk.map(w=>rateStatus(w.change, ph));
+  if(wk.length<2) return `${ph.name}: aim ${fmtRate(ph)} a week. Needs 2 full weeks of weigh-ins before any change.`;
+  const [a,b,c]=st;
+  if(ph.kind==='build'){ if(a==='fast'&&b==='fast') return 'Gaining faster than 0.5 lb a week for 2 weeks: drop one snack or shrink one carb portion.'; if(a==='slow'&&b==='slow'&&(c===undefined||c==='slow')) return 'Flat for 2–3 weeks: add one protein snack or a bigger carb portion on lift days.'; }
+  if(ph.kind==='lean'){ if(a==='fast') return 'Losing faster than 1 lb a week: add food back. Watch your main lifts.'; if(a==='slow'&&b==='slow') return 'Flat for 2 weeks: trim one portion or add a Zone 2 session.'; }
+  if(ph.kind==='hold'){ const drift=wk.slice(0,3).reduce((s,w)=>s+w.change,0); if(Math.abs(drift)>1) return `Drifted ${drift>0?'+':''}${drift.toFixed(1)} lb over 3 weeks: nudge portions the other way.`; }
+  return `On track for ${ph.name}. No change needed.`;
+}
+function fmtRate(ph){ const f=x=>`${x>0?'+':''}${x}`; return ph.kind==='hold'? 'flat (±0.5 lb)' : `${f(ph.lo)} to ${f(ph.hi)} lb`; }
+function bodyCard(){
+  const today=localDate(), d=S.bodyDate||today, r=bodyRow(d)||{};
+  const a=avg7(today), pa=avg7(today,'protein'), ph=phaseFor();
+  const saved = r.weight!=null && r.protein!=null;
+  return `<div class="card ${saved&&d===today?'collapsed':''}"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><h2>Weight + protein</h2><span class="meta">${a!=null?`7-day ${a.toFixed(1)} lb`:''}${pa!=null?` · ${Math.round(pa)} g`:''}</span></div><div class="card-b">
+    <div class="seg">${[['Today',today],['Yesterday',addDays(today,-1)]].map(([l,v])=>`<button class="${d===v?'on':''}" onclick="S.bodyDate='${v}';renderToday()">${l}</button>`).join('')}</div>
+    <div class="grid2"><div><label class="lab">Morning weight (lb)</label><input class="f" type="number" step="0.1" inputmode="decimal" value="${r.weight??''}" onchange="saveBody('${d}','weight',this.value)"></div>
+    <div><label class="lab">Protein (g)</label><input class="f" type="number" inputmode="numeric" value="${r.protein??''}" placeholder="${PROTEIN[0]}–${PROTEIN[1]}" onchange="saveBody('${d}','protein',this.value)"></div></div>
+    <p class="muted small" style="margin-top:8px">${ph?`${esc(ph.name)} · aim ${fmtRate(ph)} a week. `:''}${esc(bodyAdvice())}</p></div></div>`;
+}
+async function saveBody(ds, field, val){
+  const v = val===''? null : parseFloat(val); if(val!=='' && isNaN(v)) return;
+  let row=bodyRow(ds); const existed=!!row;
+  if(!row){ row={date:ds}; S.body.push(row); S.body.sort((a,b)=>a.date.localeCompare(b.date)); }
+  row[field]=v;
+  try{ await sb('body_log?on_conflict=date',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({date:ds,[field]:v})});
+    setStatus(`Saved ${field==='weight'?`${v} lb`:`${v} g protein`}`,'good'); renderToday(); renderProgress(); }
+  catch(e){ if(!existed) S.body=S.body.filter(b=>b!==row); setStatus('Not saved. Run app_setup.sql in Supabase once.','err'); }
+}
+function bodyProgressCard(){
+  const weeks=weeklyBody(8);
+  const since=addDays(localDate(),-59);
+  const days=S.body.filter(b=>b.date>=since&&b.weight!=null);
+  if(!days.length) return `<div class="card"><div class="card-h"><h2>Body weight</h2><span class="meta">7-day average</span></div><div class="card-b muted small">Log your morning weight on the Today tab. The 7-day average and weekly change show up here after a few days.</div></div>`;
+  const pts=days.map(b=>({d:b.date, w:+b.weight, a:avg7(b.date)}));
+  const W=340,Hh=150,pl=34,pr=10,pt=10,pb=20; const vals=pts.map(p=>p.w); let lo=Math.floor(Math.min(...vals)-1), hi=Math.ceil(Math.max(...vals)+1);
+  const t0=new Date(since).getTime(), t1=new Date(localDate()).getTime(); const x=ds=>pl+(W-pl-pr)*((new Date(ds).getTime()-t0)/(t1-t0||1)); const y=v=>pt+(Hh-pt-pb)*(1-(v-lo)/(hi-lo||1));
+  const ap=pts.filter(p=>p.a!=null); const path=ap.map((p,i)=>`${i?'L':'M'}${x(p.d).toFixed(1)},${y(p.a).toFixed(1)}`).join('');
+  const chart=`<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Morning weight with 7-day average">
+    ${[lo,Math.round((lo+hi)/2),hi].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="#ece9e2"/><text x="${pl-6}" y="${y(t)+4}" font-size="10" fill="#9d998f" text-anchor="end">${t}</text>`).join('')}
+    ${pts.map(p=>`<circle cx="${x(p.d)}" cy="${y(p.w)}" r="2.5" fill="#c9c5bc"/>`).join('')}
+    <path d="${path}" fill="none" stroke="#2f5fb8" stroke-width="2.2"/>
+    <text x="${pl}" y="${Hh-5}" font-size="10" fill="#9d998f">${fmtDate(since)}</text><text x="${W-pr}" y="${Hh-5}" font-size="10" fill="#9d998f" text-anchor="end">Today</text></svg>
+    <div class="muted small">Grey dots: daily weigh-ins. Blue line: 7-day average.</div>`;
+  const rows=weeks.map(w=>{ const st=rateStatus(w.change,w.phase); return `<tr class="${w.wk===weekStart(localDate())?'now':''}"><td>${fmtDate(w.wk)}<div class="muted small">${esc(w.phase?.name||'—')}</div></td><td>${w.avg!=null?w.avg.toFixed(1):'—'}</td><td>${w.change!=null?`${w.change>0?'+':''}${w.change}`:'—'}${st?`<div><span class="pill ${st==='ok'?'good':'warn'}">${st==='ok'?'on target':st==='fast'?'above':'below'}</span></div>`:''}</td><td>${w.protein!=null?Math.round(w.protein):'—'}</td></tr>`; }).join('');
+  return `<div class="card"><div class="card-h"><h2>Body weight</h2><span class="meta">${esc(phaseFor()?.name||'baseline')}</span></div><div class="card-b">${chart}
+    <table style="margin-top:8px"><tr><th>Week of</th><th>Avg lb</th><th>Change</th><th>Protein g</th></tr>${rows}</table>
+    <p class="muted small" style="margin-top:8px">${esc(bodyAdvice())}</p></div></div>`;
+}
+
 // ───────────────── Testing week ─────────────────
 function testSince(tw){ if(tw) return tw.start; const d=new Date(); d.setDate(d.getDate()-10); return localDate(d); }
 function testingView(tw){
@@ -638,7 +721,7 @@ function confirmSkip(){ const b=document.querySelector('[onclick="skipSession()"
 // ───────────────── Progress ─────────────────
 function renderProgress(){
   const v=document.getElementById('view-progress');
-  v.innerHTML = effortCard() + testsCard() + logTestCard() + liftCard() + weeklyCard() + checkinLogCard();
+  v.innerHTML = bodyProgressCard() + effortCard() + testsCard() + logTestCard() + liftCard() + weeklyCard() + checkinLogCard();
   drawLift();
 }
 // Lifts whose last two logged sessions both had more left than the plan calls for
