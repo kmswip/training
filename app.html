@@ -90,6 +90,10 @@ textarea.f{min-height:64px}
 .testrow .t{font-weight:600;font-size:14px}
 .bar{height:8px;background:#eee;border-radius:6px;overflow:hidden;margin-top:6px}
 .bar>div{height:100%;background:var(--good)}
+.score th,.score td{white-space:nowrap}
+.score td:first-child{white-space:normal;min-width:110px}
+td.sc{text-align:center;font-weight:600}
+td.sc.g{background:var(--good-bg);color:var(--good)}td.sc.a{background:var(--warn-bg);color:var(--warn)}td.sc.r{background:var(--bad-bg);color:var(--bad)}
 .painrow{display:flex;gap:8px;align-items:center;margin-top:6px}
 .painrow select{flex:1}
 .painrow input{width:70px}
@@ -108,11 +112,13 @@ details summary::-webkit-details-marker{display:none}
   <div id="setup-banner"></div>
   <section class="view active" id="view-today"></section>
   <section class="view" id="view-progress"></section>
+  <section class="view" id="view-score"></section>
   <section class="view" id="view-plan"></section>
 </main>
 <nav class="tabs">
   <button class="active" data-view="today">Today</button>
   <button data-view="progress">Progress</button>
+  <button data-view="score">Scorecard</button>
   <button data-view="plan">Plan</button>
 </nav>
 
@@ -148,21 +154,21 @@ const TEST_TARGETS = { // 2026 targets; reset after testing week
 const TEST_UNITS = {'Body weight':'lb','Body fat':'%','FFMI':'','Dead hang':'sec','Broad jump':'in','Push-ups':'reps','Squat 1RM':'lb','Deadlift 1RM':'lb','Pull-up assist':'lb','Pull-up reps':'reps','Cooper run':'mi','30-sec bike':'cal','Single-leg balance L':'sec','Single-leg balance R':'sec'};
 
 const YEAR_PLAN = [ // z2 = Zone 2 minutes per week target
-  {name:'Finish Power Block', start:'2026-11-24', end:'2026-12-27', days:'3', focus:'W3B–W5C', z2:0},
-  {name:'Testing week', start:'2026-12-28', end:'2027-01-03', days:'3 test days', focus:'Full battery', z2:0},
-  {name:'Easy weeks', start:'2027-01-04', end:'2027-01-24', days:'2–3', focus:'Moderate full body; Florida Jan 15–19 = rest', z2:60},
-  {name:'Hypertrophy 1', start:'2027-01-25', end:'2027-03-07', days:'3', focus:'Glutes, pull-up every session', z2:70},
-  {name:'Deload', start:'2027-03-08', end:'2027-03-14', days:'3 light', focus:'Recover', z2:60},
-  {name:'Strength 1', start:'2027-03-15', end:'2027-04-11', days:'3', focus:'3–5 reps on main lifts', z2:100},
-  {name:'Retest 2', start:'2027-04-12', end:'2027-04-18', days:'Tests', focus:'Scan, photos, pull-up, Cooper, bike', z2:90},
-  {name:'Hypertrophy 2', start:'2027-04-19', end:'2027-05-30', days:'3', focus:'New exercises, more finishers', z2:120},
-  {name:'Deload / switch', start:'2027-05-31', end:'2027-06-06', days:'2', focus:'Move to 2-day setup', z2:60},
-  {name:'Summer Strength + Hold', start:'2027-06-07', end:'2027-09-26', days:'2', focus:'Heavy main lifts, keep glutes, circuit finisher', z2:135},
-  {name:'Retest 3', start:'2027-07-26', end:'2027-08-01', days:'Tests', focus:'Midsummer check', z2:135},
-  {name:'Deload / switch', start:'2027-09-27', end:'2027-10-03', days:'3 light', focus:'Back to 3 days', z2:60},
-  {name:'Hypertrophy 3', start:'2027-10-04', end:'2027-11-14', days:'3', focus:'Fall muscle push', z2:120},
-  {name:'Strength 2', start:'2027-11-15', end:'2027-12-12', days:'3', focus:'Heavy', z2:120},
-  {name:'Retest 4', start:'2027-12-13', end:'2027-12-19', days:'Tests', focus:'Full year-end battery', z2:90}
+  {name:'Finish Power Block', start:'2026-11-24', end:'2026-12-27', days:'3', focus:'W3B–W5C', iv:0, z2:0},
+  {name:'Testing week', start:'2026-12-28', end:'2027-01-03', days:'3 test days', focus:'Full battery', iv:0, z2:0},
+  {name:'Easy weeks', start:'2027-01-04', end:'2027-01-24', days:'2–3', focus:'Moderate full body; Florida Jan 15–19 = rest', iv:0, z2:60},
+  {name:'Hypertrophy 1', start:'2027-01-25', end:'2027-03-07', days:'3', focus:'Glutes, pull-up every session', iv:1, z2:70},
+  {name:'Deload', start:'2027-03-08', end:'2027-03-14', days:'3 light', focus:'Recover', iv:0, z2:60},
+  {name:'Strength 1', start:'2027-03-15', end:'2027-04-11', days:'3', focus:'3–5 reps on main lifts', iv:1, z2:100},
+  {name:'Retest 2', start:'2027-04-12', end:'2027-04-18', days:'Tests', focus:'Scan, photos, pull-up, Cooper, bike', iv:0, z2:90},
+  {name:'Hypertrophy 2', start:'2027-04-19', end:'2027-05-30', days:'3', focus:'New exercises, more finishers', iv:1, z2:120},
+  {name:'Deload / switch', start:'2027-05-31', end:'2027-06-06', days:'2', focus:'Move to 2-day setup', iv:0, z2:60},
+  {name:'Summer Strength + Hold', start:'2027-06-07', end:'2027-09-26', days:'2', focus:'Heavy main lifts, keep glutes, circuit finisher', iv:1, z2:135},
+  {name:'Retest 3', start:'2027-07-26', end:'2027-08-01', days:'Tests', focus:'Midsummer check', iv:1, z2:135},
+  {name:'Deload / switch', start:'2027-09-27', end:'2027-10-03', days:'3 light', focus:'Back to 3 days', iv:0, z2:60},
+  {name:'Hypertrophy 3', start:'2027-10-04', end:'2027-11-14', days:'3', focus:'Fall muscle push', iv:1, z2:120},
+  {name:'Strength 2', start:'2027-11-15', end:'2027-12-12', days:'3', focus:'Heavy', iv:1, z2:120},
+  {name:'Retest 4', start:'2027-12-13', end:'2027-12-19', days:'Tests', focus:'Full year-end battery', iv:0, z2:90}
 ];
 
 // Testing week: same battery as April 2026. kind: num = type a result, check = tick it off
@@ -280,7 +286,7 @@ async function loadAll(){
   S.tests=tests||[]; S.cardio=cardio||[]; S.checkins=checkins||[]; S.body=body||[];
   S.checkin = S.checkins.find(c=>c.date===today && c.workout_day_id===S.day?.id) || null;
   setStatus('');
-  renderSetupBanner(); renderHeader(); renderToday(); renderProgress(); renderPlan();
+  renderSetupBanner(); renderHeader(); renderToday(); renderProgress(); renderScore(); renderPlan();
 }
 
 function buildHistory(workouts, exercises, sets){
@@ -485,7 +491,7 @@ async function saveBody(ds, field, val){
   if(!row){ row={date:ds}; S.body.push(row); S.body.sort((a,b)=>a.date.localeCompare(b.date)); }
   row[field]=v;
   try{ await sb('body_log?on_conflict=date',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({date:ds,[field]:v})});
-    setStatus(`Saved ${field==='weight'?`${v} lb`:`${v} g protein`}`,'good'); renderToday(); renderProgress(); }
+    setStatus(`Saved ${field==='weight'?`${v} lb`:`${v} g protein`}`,'good'); renderToday(); renderProgress(); renderScore(); }
   catch(e){ if(!existed) S.body=S.body.filter(b=>b!==row); setStatus('Not saved. Run app_setup.sql in Supabase once.','err'); }
 }
 function bodyProgressCard(){
@@ -679,7 +685,7 @@ async function toggleSet(k,i){
   const r = parseInt(document.getElementById(`${k}-r-${i}`).value);
   if(!r){ document.getElementById(`${k}-r-${i}`).focus(); return; }
   const entry={weight:w,reps:r}; ex.workW=w; if(ex.edits) delete ex.edits[i]; ex.logged[i]=entry; ex.logged=ex.logged.filter(Boolean); renderToday();
-  try{ const eid=await ensureExercise(ex); const res=await post('sets',{exercise_id:eid, reps:r, weight_lbs:w, notes: ex.rir!=null? `rir=${ex.rir}` : null}); entry.id=res?.[0]?.id; setStatus(`Saved ${w||'BW'} × ${r}`,'good'); }
+  try{ const eid=await ensureExercise(ex); const res=await post('sets',{exercise_id:eid, reps:r, weight_lbs:w, notes: ex.rir!=null? `rir=${ex.rir}` : null}); entry.id=res?.[0]?.id; setStatus(`Saved ${w||'BW'} × ${r}`,'good'); renderScore(); }
   catch(e){ ex.logged.splice(ex.logged.indexOf(entry),1); renderToday(); setStatus('Save failed: '+e.message,'err'); }
 }
 
@@ -806,6 +812,76 @@ function checkinLogCard(){
   if(!S.checkins.length) return '';
   const rows=S.checkins.slice(0,15).map(c=>`<tr><td>${fmtDate(c.date)}</td><td><span class="pill ${c.recovery==='red'?'bad':c.recovery==='yellow'?'warn':'good'}">${c.recovery||'—'}</span>${c.cycle_phase&&c.cycle_phase!=='none'?`<div class="muted small">${esc(c.cycle_phase)}</div>`:''}</td><td>${(c.pain||[]).map(p=>`${esc(p.area)} ${p.level}`).join('<br>')||'—'}</td><td class="small">${(c.mods||[]).filter(m=>m.on!==false).map(m=>esc(m.text.split(':')[0])).join('<br>')||'—'}</td></tr>`).join('');
   return `<div class="card"><div class="card-h"><h2>Check-ins and changes</h2></div><div class="card-b"><table><tr><th>Date</th><th>Recovery</th><th>Pain</th><th>Changes</th></tr>${rows}</table></div></div>`;
+}
+
+// ───────────────── Scorecard ─────────────────
+// Weekly leading numbers (Mon–Sun), green/amber/red against target, plus the rules they trigger.
+const GLUTE = /hip thrust|glute|kickback|abduct|split squat|bulgarian|step-up|step up|lunge|rdl|romanian|single-leg deadlift|back extension|squat/i;
+const MAIN_LIFTS = [['Squat',/back squat|^squat/i],['RDL',/rdl|romanian/i],['Hip thrust',/hip thrust/i],['Pulldown',/pulldown|pull-down/i],['Trap bar deadlift',/trap bar/i]];
+function planDays(b){ const m=String(b?.days||'').match(/\d/); return /test/i.test(b?.days||'')? null : (m? +m[0] : null); }
+function weekEntries(wk){ const end=addDays(wk,6); const out=[]; Object.values(S.history).forEach(a=>a.forEach(e=>{ if(e.date>=wk&&e.date<=end) out.push(e); })); return out; }
+function bestE1(re, wk){ let b=null; Object.values(S.history).forEach(a=>{ if(!re.test(a[0].name)) return; a.forEach(e=>{ if(e.date>=wk&&e.date<=addDays(wk,6)) e.sets.forEach(x=>{ if(x.weight>0){ const v=e1rm(x.weight,x.reps,x.rir??2); if(b==null||v>b) b=v; } }); }); }); return b; }
+function scoreWeek(wk){
+  const mid=addDays(wk,3), b=currentPlan(mid), ph=phaseFor(mid), end=addDays(wk,6);
+  const r={wk, plan:b, phase:ph};
+  r.liftDays={v:new Set((S.workouts||[]).filter(w=>w.date>=wk&&w.date<=end&&!/skipped/i.test(w.name||'')).map(w=>w.date)).size, t:planDays(b)};
+  const ents=weekEntries(wk);
+  const gl=ents.filter(e=>GLUTE.test(e.name)).flatMap(e=>e.sets).filter(x=>x.rir==null||x.rir<=3).length;
+  r.glute={v:gl, t: planDays(b)? (planDays(b)>=3?10:8) : null};
+  const allSets=ents.flatMap(e=>e.sets.filter(x=>x.rir!=null).map(x=>({...x,name:e.name})));
+  const tr=EFFORT[blockKind()];
+  r.effort={v: allSets.length? Math.round(100*allSets.filter(x=>x.rir>=tr[0]&&x.rir<=tr[1]).length/allSets.length) : null, n:allSets.length};
+  r.lifts={}; MAIN_LIFTS.forEach(([n,re])=>{ r.lifts[n]=bestE1(re,wk); });
+  const pu=ents.filter(e=>/assisted pull/i.test(e.name)).flatMap(e=>e.sets).map(x=>x.weight).filter(x=>x>0);
+  r.pullAssist = pu.length? Math.min(...pu) : null;
+  const cw=S.cardio.filter(c=>c.date>=wk&&c.date<=end);
+  r.z2={v:cw.filter(c=>c.kind==='zone2'||c.kind==='walk').reduce((a,c)=>a+(+c.minutes||0),0), t:b?.z2||0};
+  r.iv={v:cw.filter(c=>c.kind==='intervals').length, t:b?.iv||0};
+  const wb=weeklyBody(12).find(x=>x.wk===wk)||{};
+  r.protein={v: wb.protein!=null? Math.round(wb.protein) : null, t:PROTEIN[0]};
+  r.weight={v: wb.change, avg: wb.avg, st: rateStatus(wb.change, ph)};
+  return r;
+}
+function cell(v, cls, sub=''){ return `<td class="sc ${cls||''}">${v==null||v===''?'—':v}${sub?`<div class="muted small">${sub}</div>`:''}</td>`; }
+function ge(v,t,partial){ if(v==null||!t) return ''; if(partial && v<t) return ''; return v>=t?'g':v>=t*0.75?'a':'r'; }
+function trend(v,prev,lowerBetter=false){ if(v==null||prev==null) return ''; const d=(v-prev)/prev; const up=lowerBetter? d<-0.005 : d>0.01; const flat=Math.abs(d)<=0.01; return up?'g':flat?'a':'r'; }
+function scoreFlags(weeks){ // weeks newest first, completed weeks only
+  const f=[]; const [w1,w2,w3,w4]=weeks;
+  if(!w1) return f;
+  MAIN_LIFTS.forEach(([n])=>{ const vals=weeks.slice(0,4).map(w=>w.lifts[n]).filter(v=>v!=null); if(vals.length>=3 && Math.max(...vals.slice(0,3)) <= (weeks.slice(3).map(w=>w.lifts[n]).find(v=>v!=null)??vals[vals.length-1])*1.01) f.push(`${n}: estimated max flat for 3 weeks. Change one thing: rep range, tempo or the variation.`); });
+  if(w1.glute.t && w2?.glute.t && w1.glute.v<w1.glute.t && w2.glute.v<w2.glute.t) f.push(`Hard glute sets under ${w1.glute.t} two weeks running: add a glute set to Day C (abduction or back extension).`);
+  if(w1.liftDays.t && w2?.liftDays.t && w1.liftDays.v<w1.liftDays.t && w2.liftDays.v<w2.liftDays.t) f.push('Missed lift days two weeks running: make Day C the 30-minute version rather than skipping it.');
+  const pa=weeks.slice(0,4).map(w=>w.pullAssist).filter(v=>v!=null); if(pa.length>=3 && pa[0]>=pa[pa.length-1]) f.push('Pull-up assist has not dropped in 3–4 weeks: add a second pulling slot (negatives) or move to the next stage.');
+  if(w1.protein.v!=null && w2?.protein.v!=null && w1.protein.v<PROTEIN[0] && w2.protein.v<PROTEIN[0]) f.push(`Protein under ${PROTEIN[0]} g two weeks running: add a shake or Greek yogurt to breakfast.`);
+  if(w1.z2.t && w1.z2.v < w1.z2.t*0.75 && w2?.z2.t && w2.z2.v < w2.z2.t*0.75) f.push('Zone 2 short two weeks running: put two 30-minute walks on the calendar.');
+  if(w1.effort.v!=null && w1.effort.n>=10 && w1.effort.v<50) f.push('Under half your sets landed in the target effort range: check the effort card on Progress for which lifts are off.');
+  const ba=bodyAdvice(); if(!/No change needed|Baseline|Needs 2 full weeks/.test(ba)) f.push(ba);
+  return f;
+}
+function renderScore(){
+  const v=document.getElementById('view-score'); if(!v) return;
+  const weeks=[]; let wk=weekStart(localDate()); for(let i=0;i<6;i++){ weeks.push(scoreWeek(wk)); wk=addDays(wk,-7); }
+  const show=weeks.slice(0,5);
+  const head=`<tr><th>Metric</th>${show.map((w,i)=>`<th>${i===0?'This wk':fmtDate(w.wk)}</th>`).join('')}</tr>`;
+  const row=(label,target,fn)=>`<tr><td><b>${label}</b><div class="muted small">${target}</div></td>${show.map((w,i)=>fn(w,weeks[i+1],i)).join('')}</tr>`;
+  const liftRows = MAIN_LIFTS.filter(([n])=>weeks.some(w=>w.lifts[n]!=null)).map(([n])=>row(`${n} est. max`,'trending up',(w,p)=>{ const prev=weeks.slice(weeks.indexOf(w)+1).map(x=>x.lifts[n]).find(x=>x!=null); return cell(w.lifts[n]!=null?Math.round(w.lifts[n]):null, trend(w.lifts[n],prev)); })).join('');
+  const b=currentPlan();
+  const table=`<table class="score">${head}
+    ${row('Lift days', b&&planDays(b)?`${planDays(b)} a week`:'per block', (w,p,i)=>cell(w.liftDays.t||w.liftDays.v?w.liftDays.v:null, ge(w.liftDays.v,w.liftDays.t,i===0), w.liftDays.t?`of ${w.liftDays.t}`:''))}
+    ${row('Hard glute sets','10+ (8+ in summer)', (w,p,i)=>cell(w.glute.v||null, ge(w.glute.v,w.glute.t,i===0)))}
+    ${liftRows}
+    ${row('Pull-up assist','lb, dropping', w=>{ const prev=weeks.slice(weeks.indexOf(w)+1).map(x=>x.pullAssist).find(x=>x!=null); return cell(w.pullAssist, trend(w.pullAssist,prev,true)); })}
+    ${row('Effort on target','% of sets', w=>cell(w.effort.v!=null?w.effort.v+'%':null, w.effort.v==null?'':w.effort.v>=70?'g':w.effort.v>=50?'a':'r'))}
+    ${row('Zone 2','min vs block', (w,p,i)=>cell(w.z2.v||null, ge(w.z2.v,w.z2.t,i===0), w.z2.t?`of ${w.z2.t}`:''))}
+    ${row('4x4 intervals','per block', (w,p,i)=>cell(w.iv.t||w.iv.v?w.iv.v:null, w.iv.t? (w.iv.v>=w.iv.t?'g':i===0?'':'r') : ''))}
+    ${row('Protein','avg g/day', w=>cell(w.protein.v, ge(w.protein.v,w.protein.t)))}
+    ${row('Weight change','vs phase', w=>cell(w.weight.v!=null?`${w.weight.v>0?'+':''}${w.weight.v}`:null, w.weight.st==='ok'?'g':w.weight.st?'a':'', w.weight.avg!=null?w.weight.avg.toFixed(1):''))}
+  </table>`;
+  const flags=scoreFlags(weeks.slice(1));
+  v.innerHTML=`<div class="card"><div class="card-h"><h2>Weekly scorecard</h2><span class="meta">${esc(b?.name||'')}${phaseFor()?` · ${esc(phaseFor().name)}`:''}</span></div><div class="card-b" style="overflow-x:auto">${table}
+    <p class="muted small" style="margin-top:8px">Green = on target · amber = close or flat · red = off. Weeks run Monday–Sunday; this week only turns green once a target is hit.</p></div></div>
+    <div class="card"><div class="card-h"><h2>What to change</h2><span class="meta">from last week's numbers</span></div><div class="card-b">
+    ${flags.length? flags.map(t=>`<div class="mod" style="background:var(--warn-bg)"><span>${esc(t)}</span></div>`).join('') : '<p class="muted small">Nothing flagged. Train as written.</p>'}</div></div>`;
 }
 
 // ───────────────── Plan ─────────────────
