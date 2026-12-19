@@ -251,11 +251,11 @@ async function loadAll(){
   const today = localDate();
   const settingsRows = await trySb('app_settings?select=key,value', []);
   (settingsRows||[]).forEach(r=>S.settings[r.key]=r.value);
-  const blockId = S.settings.active_block || DEFAULT_BLOCK_ID;
-  const [blocks, allBlocks] = await Promise.all([
-    sb(`program_blocks?select=*&id=eq.${blockId}`),
-    sb(`program_blocks?select=id,name,start_date,end_date,weeks,notes&order=start_date.asc`)
-  ]);
+  // Active block: a pinned one, else the latest block that has started
+  const allBlocks = await sb(`program_blocks?select=id,name,start_date,end_date,weeks,notes&order=start_date.asc`) || [];
+  const started = allBlocks.filter(b=>b.start_date && b.start_date<=today);
+  const blockId = S.settings.active_block || (started.length ? started[started.length-1].id : DEFAULT_BLOCK_ID);
+  const blocks = await sb(`program_blocks?select=*&id=eq.${blockId}`);
   S.block = blocks[0]; S.allBlocks = allBlocks||[];
   S.days = await sb(`program_days?select=*&block_id=eq.${blockId}&order=order_index.asc`) || [];
   const [workouts, exercises, sets] = await Promise.all([
@@ -483,7 +483,7 @@ function bodyCard(){
     <div class="seg">${[['Today',today],['Yesterday',addDays(today,-1)]].map(([l,v])=>`<button class="${d===v?'on':''}" onclick="S.bodyDate='${v}';renderToday()">${l}</button>`).join('')}</div>
     <div class="grid2"><div><label class="lab">Morning weight (lb)</label><input class="f" type="number" step="0.1" inputmode="decimal" value="${r.weight??''}" onchange="saveBody('${d}','weight',this.value)"></div>
     <div><label class="lab">Protein (g)</label><input class="f" type="number" inputmode="numeric" value="${r.protein??''}" placeholder="${PROTEIN[0]}–${PROTEIN[1]}" onchange="saveBody('${d}','protein',this.value)"></div></div>
-    <p class="muted small" style="margin-top:8px">${ph?`${esc(ph.name)} · aim ${fmtRate(ph)} a week. `:''}${esc(bodyAdvice())}</p></div></div>`;
+    <p class="muted small" style="margin-top:8px">${(()=>{ const a=bodyAdvice(); return (ph && !a.startsWith(ph.name)? `${esc(ph.name)} · aim ${fmtRate(ph)} a week. ` : '') + esc(a); })()}</p></div></div>`;
 }
 async function saveBody(ds, field, val){
   const v = val===''? null : parseFloat(val); if(val!=='' && isNaN(v)) return;
@@ -557,7 +557,8 @@ async function saveTest(test, value, id){
 function buildSession(){
   if(S.checkin && !S.modsLoaded){ S.mods = S.checkin.mods?.length ? S.checkin.mods : buildMods(S.checkin); S.modsLoaded=true; }
   const exercises = S.programEx.map(pe=>{ const base=targetFor(pe); const ex=applyMods(pe, base); return {...ex, base, pe, logged:[]} });
-  return { warmup:WARMUPS[focusKind()].map(t=>({t,done:false})), mobility:MOBILITY.map(t=>({t,done:false})), exercises, started: !!S.checkin, notes:S.checkin?.notes||'', workoutId:null };
+  const power = /squat|single leg/i.test(S.day?.focus||'') && !/power/i.test(S.block?.name||'') ? ['Power: box jump or med ball throw — 3 x 3, full rest'] : [];
+  return { warmup:[...WARMUPS[focusKind()], ...power].map(t=>({t,done:false})), mobility:MOBILITY.map(t=>({t,done:false})), exercises, started: !!S.checkin, notes:S.checkin?.notes||'', workoutId:null };
 }
 function checkinCard(){
   const ci = S.checkin || S.draft || (S.draft={recovery:null,sleep_hours:'',cycle_phase:null,energy:'normal',pain:[]});
@@ -635,6 +636,7 @@ function exCard(ex,i){
   if(ex.skip) return `<div class="card collapsed"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><h2 style="color:var(--ink3);text-decoration:line-through">${esc(ex.name)}</h2><span class="pill warn">skip</span></div><div class="card-b"><div class="swapnote">${esc(ex.notes.join(' · '))}</div><button class="addset" onclick="S.session.exercises[${i}].skip=false;renderToday()">Do it anyway</button></div></div>`;
   const done = ex.logged.length>=ex.sets;
   return `<div class="card ${done?'collapsed':''}"><div class="card-h" onclick="this.parentElement.classList.toggle('collapsed')"><div><div class="ex-name">${esc(ex.name)}</div><div class="muted small">${ex.sets} × ${esc(ex.reps||'')}${ex.rest_seconds?` · rest ${ex.rest_seconds}s`:''}</div></div><span class="meta">${ex.logged.length}/${ex.sets}</span></div><div class="card-b">
+    ${pairLine(ex)}
     ${ex.origName?`<div class="swapnote">Instead of ${esc(ex.origName)}</div>`:''}
     ${ex.notes.length?`<div class="swapnote">${esc(ex.notes.join(' · '))}</div>`:''}
     ${lastLine(ex)}
@@ -657,6 +659,15 @@ async function setEffort(k,v){
   if(!lastSet) return; // saved with the next set you tick off
   try{ await sb(`sets?id=eq.${lastSet.id}`,{method:'PATCH',body:JSON.stringify({notes:`rir=${v}`})}); lastSet.rir=v; setStatus(`Effort saved: ${v===4?'4+':v} left`,'good'); }
   catch(e){ setStatus('Effort not saved. Run app_setup.sql in Supabase once.','err'); }
+}
+function pairLine(ex){
+  if(!ex.superset_group) return '';
+  const mates=S.session.exercises.filter(o=>o!==ex && o.superset_group===ex.superset_group && !o.skip).map(o=>o.name);
+  if(!mates.length) return '';
+  const last = Math.max(...S.session.exercises.filter(o=>o.superset_group===ex.superset_group).map(o=>+o.superset_position||0));
+  const grp=S.session.exercises.filter(o=>o.superset_group===ex.superset_group); const rest=Math.max(...grp.map(o=>+o.rest_seconds||0));
+  const restTxt = +ex.superset_position===last ? (rest?` · then rest ${rest}s`:'') : ' · go straight to the next';
+  return `<div class="ex-cue"><span class="pill">${esc(ex.superset_group)}${ex.superset_position||''}</span> with ${esc(mates.join(' → '))}${restTxt}</div>`;
 }
 function exByKey(k){ return k==='pu' ? S.session.pullup : S.session.exercises[+k.slice(2)]; }
 function addSet(k){ exByKey(k).sets++; renderToday(); }
